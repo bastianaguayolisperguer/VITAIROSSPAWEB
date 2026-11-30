@@ -67,10 +67,11 @@ const screenshotState = async (page, name, progress, options = {}) => {
 };
 
 try {
-  const [html, script, readme] = await Promise.all([
+  const [html, script, readme, landingHtml] = await Promise.all([
     readFile(path.join(repoRoot, 'agro-intelligence', 'demo', 'index.html'), 'utf8'),
     readFile(path.join(repoRoot, 'agro-intelligence', 'demo', 'demo.js'), 'utf8'),
-    readFile(path.join(repoRoot, 'agro-intelligence', 'demo', 'README.md'), 'utf8')
+    readFile(path.join(repoRoot, 'agro-intelligence', 'demo', 'README.md'), 'utf8'),
+    readFile(path.join(repoRoot, 'agro-intelligence', 'index.html'), 'utf8')
   ]);
 
   check(/name="robots" content="noindex,follow"/.test(html), 'Falta noindex,follow.');
@@ -83,6 +84,7 @@ try {
   check(!/navigator\.serviceWorker|serviceWorker\.register/.test(script), 'La demo registra un service worker.');
   check(/simulationEngine/.test(script) && /scenarioEngine/.test(script) && /demoData/.test(script), 'No se preservó la separación simulationEngine/scenarioEngine/demoData.');
   check(/realSensorAdapter/.test(readme), 'README no documenta el reemplazo futuro por realSensorAdapter.');
+  check(/class="button button--secondary button--demo" href="\.\/demo\/" data-analytics="demo_cta"/.test(landingHtml), 'La landing no contiene el CTA visible hacia la demo.');
 
   await mkdir(screenshotDir, { recursive: true });
   await waitForServer();
@@ -192,6 +194,24 @@ try {
   const reducedAudit = await reducedPage.evaluate(() => ({ reduced: matchMedia('(prefers-reduced-motion: reduce)').matches, animation: getComputedStyle(document.querySelector('.context-core'),'::after').animationDuration }));
   check(reducedAudit.reduced && Number.parseFloat(reducedAudit.animation) <= .001, `Reduced motion no reduce animaciones: ${JSON.stringify(reducedAudit)}.`);
   await reducedContext.close();
+
+  const landingContext = await browser.newContext({ viewport: { width: 1440, height: 960 }, reducedMotion: 'reduce', locale: 'es-CL' });
+  const landingPage = await landingContext.newPage();
+  const landingObserved = observePage(landingPage);
+  await landingPage.goto(`${baseUrl}/agro-intelligence/`, { waitUntil: 'networkidle' });
+  await landingPage.waitForTimeout(900);
+  const landingAudit = await landingPage.evaluate(() => ({
+    overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    href: document.querySelector('.button--demo')?.getAttribute('href'),
+    text: document.querySelector('.button--demo')?.textContent?.trim(),
+    visible: Boolean(document.querySelector('.button--demo')?.getClientRects().length)
+  }));
+  check(landingAudit.overflow <= 1 && landingAudit.href === './demo/' && landingAudit.text.includes('Ver demo interactiva') && landingAudit.visible, `CTA landing inválido: ${JSON.stringify(landingAudit)}.`);
+  check(landingObserved.consoleErrors.length === 0 && landingObserved.pageErrors.length === 0 && landingObserved.failedRequests.length === 0, `Landing: errores runtime/red ${JSON.stringify(landingObserved)}.`);
+  await landingPage.screenshot({ path: path.join(screenshotDir, '08-landing-demo-cta.png'), animations: 'disabled' });
+  await Promise.all([landingPage.waitForURL('**/agro-intelligence/demo/'), landingPage.locator('.button--demo').click()]);
+  check(landingPage.url().endsWith('/agro-intelligence/demo/'), 'El CTA de la landing no navega a la demo.');
+  await landingContext.close();
 
   const shotContext = await browser.newContext({ viewport: { width: 1440, height: 960 }, reducedMotion: 'reduce', locale: 'es-CL', deviceScaleFactor: 1 });
   const shotPage = await shotContext.newPage();
