@@ -1,76 +1,86 @@
-# VITAIROS Agro Intelligence · Demo integrada
+# VITAIROS Agro Intelligence · Demo V2
 
-La demo vive como una extensión nativa de la landing comercial y no como un producto o despliegue independiente.
+La demo vive en `/agro-intelligence/demo/` como una extensión nativa de la landing comercial. La landing no se modifica en esta rama.
 
-## Rutas
+## Preview local
 
-- Landing: `/agro-intelligence/`
-- Demo: `/agro-intelligence/demo/`
-- Diagnóstico comercial: `/agro-intelligence/#diagnostico`
-
-Durante desarrollo, servir la raíz del repositorio por HTTP:
+Desde la raíz del repositorio:
 
 ```powershell
 python -m http.server 4174 --bind 127.0.0.1
 ```
 
-Abrir:
+Abrir `http://127.0.0.1:4174/agro-intelligence/demo/`.
 
-`http://localhost:4174/agro-intelligence/demo/`
+## Experiencia
 
-## Deep links disponibles
+El Command Center cuenta una sola historia integrada:
 
-- `?view=operation`
-- `?view=alerts`
-- `?view=traceability`
+`predio → sensores → cambio → evento → contexto → recomendación → decisión humana → riego → respuesta → trazabilidad`
+
+- Predio neutro: `Predio Demostrativo VITAIROS`.
+- Sector protagonista: `Paltos 02`.
+- Cultivo principal: palto.
+- Simulación determinista de 08:00 a 16:00, sin valores aleatorios.
+- Duración a 1×: 72 segundos; también dispone de 2×, 4×, pausa y reinicio.
+- Modo manual: se detiene ante la recomendación y espera a la persona.
+- Modo feria: ejecuta el flujo completo y rotula la aprobación como `Decisión humana simulada`.
+- Todas las cifras sensibles están rotuladas como datos simulados.
+
+## Arquitectura
+
+La implementación mantiene responsabilidades separadas dentro de `demo.js`:
+
+- `demoData`: sectores, escenarios y eventos de la historia.
+- `scenarioEngine`: selección y contexto de escenarios.
+- `simulationEngine`: reloj virtual, estado, velocidad, pausa, decisión y progreso.
+- `UI`: representación visual, navegación, accesibilidad y sincronización de URL.
+
+Esta separación permite reemplazar más adelante `simulationEngine` por un `realSensorAdapter` sin rehacer la experiencia de interfaz.
+
+## Deep links
+
+- `?view=events`
+- `?view=history`
 - `?scenario=water-stress`
-- `?scenario=pressure-drop`
-- `?scenario=schedule-gap`
+- `?scenario=irrigation-long`
+- `?scenario=rain-next`
+- `?scenario=record-gap`
 - `?mode=presentation`
+- `?attract=1` (vista de atracción para QA)
 
-Los parámetros pueden combinarse. El modo presentación abre directamente la demo e inicia el recorrido guiado.
+Los parámetros pueden combinarse. Se preserva compatibilidad con los valores anteriores `pressure-drop` y `schedule-gap`.
+
+## Escenarios
+
+- Necesidad de riego (principal).
+- Riego prolongado.
+- Lluvia próxima.
+- Registro incompleto.
 
 ## Integración futura con la landing
 
-La landing no se modifica en esta rama. El cambio futuro recomendado es agregar un CTA secundario `Ver demo interactiva` con destino `/agro-intelligence/demo/`:
-
-1. junto a `Ver el producto` en el hero, o
-2. junto a la ventana conceptual de la sección `#producto`.
-
-Debe conservarse `Solicitar diagnóstico` como CTA comercial principal. El CTA de demo es exploratorio y no debe competir visualmente con él.
+La landing no se modifica. El cambio futuro recomendado sigue siendo un CTA secundario `Ver demo interactiva` hacia `/agro-intelligence/demo/`, sin competir con `Evaluar mi operación` o el diagnóstico comercial.
 
 ## Analytics preparado
 
-La demo no instala servicios ni scripts de tracking. Cuando existe `window.dataLayer`, publica los siguientes eventos:
+La demo no instala proveedores externos. Si existe `window.dataLayer`, emite eventos `agro_demo_*`; además, publica `vitairos:analytics` para una integración futura desacoplada.
 
-- `agro_demo_open`
-- `agro_demo_guided_start`
-- `agro_demo_scenario`
-- `agro_demo_view`
-- `agro_demo_decision`
-- `agro_demo_complete`
-- `agro_demo_contact_click`
-- `agro_demo_presentation`
+## SEO, red y offline
 
-También emite el evento local `vitairos:analytics` para permitir una integración futura sin acoplar el producto a un proveedor.
+- `noindex,follow`.
+- Sin backend, APIs externas, IA real ni servicios de terceros.
+- Sin service worker; la demo no intercepta la landing ni otras rutas.
+- Sin nombres de clientes o predios reales.
 
-## SEO y datos
+## QA y capturas
 
-- `noindex,follow`
-- title, description y OG orientados a experiencia de producto
-- todas las cifras y situaciones están rotuladas como simuladas
-- no se representa una operación, cliente ni integración real
+Ejecutar:
 
-## Offline
+```powershell
+node tests/agro-demo-qa.mjs
+```
 
-No se implementa service worker en esta versión. Si se agrega en el futuro, debe registrarse desde esta ruta con scope explícito `/agro-intelligence/demo/` y nunca interceptar la landing ni otras verticales.
+Valida 1920×1080, 1440, 1024×768, 768, 390 y 320; también cubre deep links, touch, reduced motion, simulación reproducible, reinicio, modo presentación y errores de red/runtime.
 
-## Assets e identidad
-
-La demo reutiliza:
-
-- `../styles.css`
-- `../vitairos-logo.webp`
-- variables, botones, tipografía y lenguaje visual de Agro Intelligence
-
-Los únicos archivos específicos son `index.html`, `demo.css` y `demo.js`.
+Las capturas se generan en `artifacts/agro-intelligence-demo-v2/` junto con `contact-sheet.png`.
