@@ -79,6 +79,7 @@ try {
   check(/Paltos 02/.test(html), 'Paltos 02 no es protagonista.');
   check(/Agua · Ambiente · Planta/.test(html), 'Falta la firma Agua + Ambiente + Planta.');
   check(/href="\/agro-intelligence\/#diagnostico"/.test(html), 'Falta CTA al diagnóstico.');
+  check(/class="attract-core"><img src="\.\.\/vitairos-logo\.webp"/.test(html) && !/class="attract-core"><span>V<\/span>/.test(html), 'El modo de atracción no usa el isotipo real de VITAIROS.');
   check(!/localhost|127\.0\.0\.1/.test(html), 'El HTML hardcodea un host local.');
   check(!/Math\.random/.test(script), 'La simulación usa valores aleatorios.');
   check(!/navigator\.serviceWorker|serviceWorker\.register/.test(script), 'La demo registra un service worker.');
@@ -212,6 +213,18 @@ try {
   await Promise.all([landingPage.waitForURL('**/agro-intelligence/demo/'), landingPage.locator('.button--demo').click()]);
   check(landingPage.url().endsWith('/agro-intelligence/demo/'), 'El CTA de la landing no navega a la demo.');
   await landingContext.close();
+
+  const attractContext = await browser.newContext({ viewport: { width: 1440, height: 960 }, reducedMotion: 'reduce', locale: 'es-CL' });
+  const attractPage = await attractContext.newPage();
+  await attractPage.goto(`${demoUrl}?attract=1`, { waitUntil: 'networkidle' });
+  const attractAudit = await attractPage.evaluate(() => {
+    const core = document.querySelector('.attract-core');
+    const logo = core?.querySelector('img');
+    return { visible: Boolean(core?.getClientRects().length), logoLoaded: Boolean(logo?.complete && logo?.naturalWidth), legacyV: core?.textContent?.trim() === 'V' };
+  });
+  check(attractAudit.visible && attractAudit.logoLoaded && !attractAudit.legacyV, `Logo del attract mode inválido: ${JSON.stringify(attractAudit)}.`);
+  await attractPage.screenshot({ path: path.join(screenshotDir, '09-attract-logo.png'), animations: 'disabled' });
+  await attractContext.close();
 
   const shotContext = await browser.newContext({ viewport: { width: 1440, height: 960 }, reducedMotion: 'reduce', locale: 'es-CL', deviceScaleFactor: 1 });
   const shotPage = await shotContext.newPage();
