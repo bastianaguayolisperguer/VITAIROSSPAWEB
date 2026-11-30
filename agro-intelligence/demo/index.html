@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Demo | VITAIROS Agro Intelligence</title>
+  <meta name="description" content="Explora una demostración interactiva de VITAIROS Agro Intelligence con datos simulados.">
+  <meta name="robots" content="noindex,follow">
+  <link rel="canonical" href="/agro-intelligence/demo/">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta name="theme-color" content="#03131c">
+
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_CL">
+  <meta property="og:site_name" content="VITAIROS">
+  <meta property="og:title" content="Demo | VITAIROS Agro Intelligence">
+  <meta property="og:description" content="Explora una experiencia interactiva de inteligencia operacional agrícola con datos simulados.">
+  <meta property="og:url" content="/agro-intelligence/demo/">
+  <meta property="og:image" content="/agro-intelligence/assets/agro-intelligence-og-1200x630.jpg">
+  <meta property="og:image:alt" content="Demo interactiva de VITAIROS Agro Intelligence">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Demo | VITAIROS Agro Intelligence">
+  <meta name="twitter:description" content="Explora una demostración interactiva con datos simulados.">
+  <meta name="twitter:image" content="/agro-intelligence/assets/agro-intelligence-og-1200x630.jpg">
+
+  <link rel="stylesheet" href="../styles.css?v=20261130-demo">
+  <link rel="stylesheet" href="./demo.css?v=20261130">
+  <script src="./demo.js?v=20261130" defer></script>
+</head>
+<body class="demo-page">
+  <a class="skip-link" href="#demoWorkspace">Saltar a la demo</a>
+
+  <header class="demo-topbar">
+    <a class="brand" href="/agro-intelligence/" aria-label="VITAIROS Agro Intelligence, volver a la landing">
+      <img src="../vitairos-logo.webp" width="112" height="160" alt="" aria-hidden="true">
+      <span class="brand-copy"><strong>VITAIROS</strong><span>Agro Intelligence</span></span>
+    </a>
+    <div class="demo-topbar__status" aria-label="Entorno de demostración">
+      <i aria-hidden="true"></i>
+      <span>Demo · datos simulados</span>
+    </div>
+    <nav class="demo-topbar__actions" aria-label="Acciones de la demo">
+      <a class="demo-back-link" href="/agro-intelligence/"><span class="demo-back-link__full">← Volver a Agro Intelligence</span><span class="demo-back-link__short">← Agro</span></a>
+      <button class="demo-utility-button" id="presentationToggle" type="button" aria-pressed="false">
+        <span class="demo-utility-button__icon" aria-hidden="true">▣</span>
+        <span id="presentationLabel">Modo presentación</span>
+      </button>
+      <a class="button button--primary button--small" href="/agro-intelligence/#diagnostico" data-track="agro_demo_contact_click">Solicitar diagnóstico</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="demo-intro" aria-labelledby="demoTitle">
+      <div class="demo-intro__glow" aria-hidden="true"></div>
+      <div class="container demo-intro__layout">
+        <div>
+          <p class="eyebrow"><span></span> Experiencia de producto</p>
+          <h1 id="demoTitle">Explora una operación agrícola conectada.</h1>
+          <p>Recorre un escenario simulado de gestión hídrica, revisa eventos y registra una decisión operacional con el equipo siempre al control.</p>
+        </div>
+        <div class="demo-intro__actions">
+          <button class="button button--primary" id="guidedStart" type="button">Iniciar recorrido guiado</button>
+          <a class="button button--secondary" href="#demoWorkspace">Explorar libremente</a>
+          <small>Duración sugerida: 2 minutos</small>
+        </div>
+      </div>
+    </section>
+
+    <section class="demo-stage" id="demoWorkspace" aria-label="Demo interactiva de Agro Intelligence">
+      <div class="demo-shell">
+        <aside class="demo-sidebar" aria-label="Vistas de la demo">
+          <div class="demo-sidebar__mark" aria-hidden="true">
+            <img src="../vitairos-logo.webp" width="112" height="160" alt="">
+          </div>
+          <div class="demo-view-nav" role="tablist" aria-label="Vistas operacionales">
+            <button role="tab" aria-selected="true" aria-controls="workspacePanel" id="viewOperation" data-view="operation" type="button">
+              <span aria-hidden="true">⌁</span><b>Operación</b>
+            </button>
+            <button role="tab" aria-selected="false" aria-controls="workspacePanel" id="viewAlerts" data-view="alerts" type="button" tabindex="-1">
+              <span aria-hidden="true">!</span><b>Alertas</b><i id="alertBadge">2</i>
+            </button>
+            <button role="tab" aria-selected="false" aria-controls="workspacePanel" id="viewTrace" data-view="trace" type="button" tabindex="-1">
+              <span aria-hidden="true">≋</span><b>Trazabilidad</b>
+            </button>
+          </div>
+          <div class="demo-sidebar__footer">
+            <span>AGRO INTELLIGENCE</span>
+            <small>Control humano</small>
+          </div>
+        </aside>
+
+        <div class="demo-workspace" id="workspacePanel" role="tabpanel" aria-labelledby="viewOperation">
+          <header class="demo-workspace__header">
+            <div>
+              <p id="workspaceEyebrow">VISIBILIDAD OPERACIONAL</p>
+              <h2 id="workspaceTitle">Predio demo · Gestión hídrica</h2>
+              <span id="workspaceDescription">Estado consolidado de sectores, programación y eventos.</span>
+            </div>
+            <div class="demo-controls">
+              <label for="scenarioSelect">Escenario</label>
+              <div class="demo-select-wrap">
+                <select id="scenarioSelect" name="scenario">
+                  <option value="baseline">Operación estable</option>
+                  <option value="water-stress">Estrés hídrico</option>
+                  <option value="pressure-drop">Caída de presión</option>
+                  <option value="schedule-gap">Desfase de programación</option>
+                </select>
+              </div>
+              <span class="demo-live-status"><i aria-hidden="true"></i> Simulación activa</span>
+            </div>
+          </header>
+
+          <div class="demo-metrics" aria-label="Indicadores principales">
+            <article>
+              <span>Sectores en vista</span>
+              <strong id="metricSectors">08</strong>
+              <small>predio simulado</small>
+            </article>
+            <article>
+              <span>Actividad registrada</span>
+              <strong id="metricActive">03</strong>
+              <small id="metricActiveNote">sectores con actividad</small>
+            </article>
+            <article>
+              <span>Eventos por revisar</span>
+              <strong id="metricAlerts">02</strong>
+              <small id="metricAlertNote">requieren contexto humano</small>
+            </article>
+            <article>
+              <span>Última actualización</span>
+              <strong id="metricTime">08:42</strong>
+              <small>ventana demo</small>
+            </article>
+          </div>
+
+          <div class="demo-grid">
+            <section class="field-panel" aria-labelledby="fieldTitle">
+              <div class="panel-heading">
+                <div><span>ESTADO POR SECTOR</span><h3 id="fieldTitle">Mapa operacional</h3></div>
+                <div class="field-legend" aria-label="Leyenda"><span><i class="is-active"></i>Activo</span><span><i class="is-scheduled"></i>Programado</span><span><i class="is-review"></i>Revisar</span></div>
+              </div>
+              <div class="demo-field" id="demoField" aria-label="Representación esquemática del predio">
+                <button class="demo-sector demo-sector--n1" data-sector="N1" type="button"><b>N1</b><span>Riego activo</span><i></i></button>
+                <button class="demo-sector demo-sector--n2" data-sector="N2" type="button"><b>N2</b><span>Programado</span><i></i></button>
+                <button class="demo-sector demo-sector--c1" data-sector="C1" type="button"><b>C1</b><span>Riego activo</span><i></i></button>
+                <button class="demo-sector demo-sector--c2" data-sector="C2" type="button"><b>C2</b><span>Disponible</span><i></i></button>
+                <button class="demo-sector demo-sector--s1 is-review" data-sector="S1" type="button"><b>S1</b><span>Revisar</span><i></i></button>
+                <button class="demo-sector demo-sector--s2" data-sector="S2" type="button"><b>S2</b><span>Disponible</span><i></i></button>
+                <svg viewBox="0 0 800 430" preserveAspectRatio="none" aria-hidden="true"><path d="M42 340C150 278 230 354 336 238S565 92 760 142"/><circle cx="336" cy="238" r="7"/><circle cx="760" cy="142" r="7"/></svg>
+              </div>
+              <div class="activity-timeline" id="activityTimeline" aria-label="Actividad reciente"></div>
+            </section>
+
+            <aside class="insight-panel" aria-labelledby="insightTitle">
+              <div class="insight-panel__head">
+                <span>INFORMACIÓN PARA DECIDIR</span>
+                <h3 id="insightTitle">Evento operativo detectado</h3>
+                <p id="insightSummary">El sector S1 registra una duración fuera del rango configurado.</p>
+              </div>
+              <div class="insight-context">
+                <div><span>Sector</span><strong id="insightSector">S1</strong></div>
+                <div><span>Inicio</span><strong id="insightStart">07:10</strong></div>
+                <div><span>Desviación</span><strong id="insightDeviation">+18 min</strong></div>
+              </div>
+              <div class="mini-trend" aria-label="Tendencia simulada de las últimas ocho ventanas">
+                <div class="mini-trend__heading"><span>COMPORTAMIENTO RECIENTE</span><small id="trendLabel">duración relativa</small></div>
+                <div class="mini-trend__bars" id="trendBars" aria-hidden="true"></div>
+              </div>
+              <div class="decision-panel">
+                <span>SIGUIENTE ACCIÓN</span>
+                <p id="decisionPrompt">Revisar programación y confirmar condición en terreno.</p>
+                <div class="decision-actions" id="decisionActions">
+                  <button type="button" data-decision="field-check">Confirmar en terreno</button>
+                  <button type="button" data-decision="schedule-review">Revisar programación</button>
+                </div>
+                <p class="decision-result" id="decisionResult" role="status" hidden></p>
+              </div>
+            </aside>
+          </div>
+
+          <p class="demo-disclaimer">Demostración conceptual con datos simulados. No representa una operación, cliente ni integración real.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="guided-panel" id="guidedPanel" aria-labelledby="guidedTitle" hidden>
+      <div class="guided-panel__progress" aria-hidden="true"><i id="guidedProgress"></i></div>
+      <div class="guided-panel__copy">
+        <span id="guidedStepLabel">PASO 1 DE 4</span>
+        <h2 id="guidedTitle">Observa la operación completa.</h2>
+        <p id="guidedText">La primera vista reúne actividad, programación y eventos en un mismo contexto.</p>
+      </div>
+      <div class="guided-panel__actions">
+        <button class="demo-utility-button" id="guidedClose" type="button">Cerrar recorrido</button>
+        <button class="button button--primary" id="guidedNext" type="button">Siguiente</button>
+      </div>
+    </section>
+
+    <section class="demo-complete" id="demoComplete" aria-labelledby="completeTitle" hidden>
+      <div class="demo-complete__mark"><img src="../vitairos-logo.webp" width="112" height="160" alt="" aria-hidden="true"></div>
+      <p class="section-kicker section-kicker--light">Recorrido completado</p>
+      <h2 id="completeTitle" tabindex="-1">La información se vuelve útil cuando ayuda a actuar.</h2>
+      <p>Agro Intelligence organiza señales, contexto y trazabilidad para apoyar decisiones bajo control humano.</p>
+      <div class="demo-complete__actions">
+        <a class="button button--secondary" href="/agro-intelligence/">Conoce VITAIROS Agro Intelligence</a>
+        <a class="button button--primary" href="/agro-intelligence/#diagnostico" data-track="agro_demo_contact_click">Solicitar diagnóstico</a>
+        <button class="demo-utility-button" id="restartDemo" type="button">Reiniciar demo</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="demo-footer">
+    <div class="container demo-footer__layout">
+      <a class="brand" href="/agro-intelligence/" aria-label="VITAIROS Agro Intelligence">
+        <img src="../vitairos-logo.webp" width="112" height="160" alt="" aria-hidden="true">
+        <span class="brand-copy"><strong>VITAIROS</strong><span>Agro Intelligence</span></span>
+      </a>
+      <p>Experiencia de producto con datos simulados.</p>
+      <div><a href="/agro-intelligence/">Volver a la landing</a><a href="/agro-intelligence/#diagnostico" data-track="agro_demo_contact_click">Solicitar diagnóstico</a></div>
+    </div>
+  </footer>
+</body>
+</html>
