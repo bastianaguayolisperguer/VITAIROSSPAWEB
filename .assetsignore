@@ -13,3 +13,6 @@ preview/**
 # Local QA screenshots and contact sheets are tracked evidence, not website assets.
 artifacts
 artifacts/**
+
+# Demo implementation notes stay in source control only.
+agro-intelligence/demo/README.md
