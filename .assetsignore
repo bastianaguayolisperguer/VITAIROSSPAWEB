@@ -9,3 +9,7 @@ tests
 tests/**
 preview
 preview/**
+
+# Local QA screenshots and contact sheets are tracked evidence, not website assets.
+artifacts
+artifacts/**

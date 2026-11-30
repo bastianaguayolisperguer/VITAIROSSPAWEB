@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Demo | VITAIROS Agro Intelligence</title>
+  <meta name="description" content="Vive un día simulado en un predio de paltos y descubre cómo VITAIROS convierte señales de campo en decisiones con contexto.">
+  <meta name="robots" content="noindex,follow">
+  <link rel="canonical" href="/agro-intelligence/demo/">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta name="theme-color" content="#04141a">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_CL">
+  <meta property="og:site_name" content="VITAIROS">
+  <meta property="og:title" content="Demo | VITAIROS Agro Intelligence">
+  <meta property="og:description" content="Del dato de campo a una decisión con contexto. Experiencia interactiva con datos simulados.">
+  <meta property="og:url" content="/agro-intelligence/demo/">
+  <meta property="og:image" content="/agro-intelligence/assets/agro-intelligence-og-1200x630.jpg">
+  <meta property="og:image:alt" content="Command Center de VITAIROS Agro Intelligence">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="../styles.css?v=20261130-demo-v2">
+  <link rel="stylesheet" href="./demo.css?v=20261130-v2">
+  <script src="./demo.js?v=20261130-v2" defer></script>
+</head>
+<body class="demo-page" data-view="field" data-phase="stable">
+  <a class="skip-link" href="#commandCenter">Saltar al Command Center</a>
+
+  <header class="command-topbar">
+    <a class="command-brand" href="/agro-intelligence/" aria-label="VITAIROS Agro Intelligence, volver a la landing">
+      <img src="../vitairos-logo.webp" width="112" height="160" alt="" aria-hidden="true">
+      <span><strong>VITAIROS</strong><small>Agro Intelligence</small></span>
+    </a>
+    <nav class="command-nav" aria-label="Secciones de la demo">
+      <button class="is-active" type="button" data-view="field" aria-pressed="true"><span aria-hidden="true">⌁</span> Predio</button>
+      <button type="button" data-view="events" aria-pressed="false"><span aria-hidden="true">◌</span> Eventos <i id="eventNavCount">0</i></button>
+      <button type="button" data-view="history" aria-pressed="false"><span aria-hidden="true">≋</span> Historial</button>
+    </nav>
+    <div class="command-topbar__actions">
+      <span class="simulation-label"><i aria-hidden="true"></i> Demo · datos simulados</span>
+      <a class="topbar-link" href="/agro-intelligence/">Conocer el producto</a>
+      <a class="button button--primary button--small" href="/agro-intelligence/#diagnostico" data-track="agro_demo_contact_click">Evaluar mi operación</a>
+    </div>
+  </header>
+
+  <main id="commandCenter" tabindex="-1">
+    <section class="command-view command-view--field is-active" id="fieldView" data-view-panel="field" aria-labelledby="commandTitle">
+      <header class="command-heading">
+        <div class="command-heading__identity">
+          <p class="eyebrow"><span></span> AGRO COMMAND CENTER</p>
+          <h1 id="commandTitle">Predio Demostrativo VITAIROS</h1>
+          <p><strong id="selectedSectorLabel">Paltos 02</strong> · Región demostrativa · <span>Monitoreo contextual activo</span></p>
+        </div>
+        <div class="day-clock" aria-live="polite">
+          <span>HORA DEL PREDIO</span>
+          <strong id="virtualClock">08:00</strong>
+          <small id="virtualDate">Día agrícola simulado</small>
+        </div>
+        <div class="simulation-actions">
+          <label class="scenario-picker" for="scenarioSelect">
+            <span>Cambiar escenario</span>
+            <select id="scenarioSelect" aria-label="Cambiar escenario de demostración">
+              <option value="water-stress">Necesidad de riego</option>
+              <option value="irrigation-long">Riego prolongado</option>
+              <option value="rain-next">Lluvia próxima</option>
+              <option value="record-gap">Registro incompleto</option>
+            </select>
+          </label>
+          <button class="button button--primary command-primary" id="simulateDay" type="button"><span class="play-icon" aria-hidden="true">▶</span><span>Simular un día</span></button>
+          <button class="button button--secondary command-auto" id="autoDemo" type="button">Iniciar demo automática</button>
+        </div>
+      </header>
+
+      <div class="simulation-bar" id="simulationBar" aria-label="Controles de simulación">
+        <div class="simulation-progress" aria-hidden="true"><i id="dayProgress"></i><b id="dayProgressMarker"></b></div>
+        <p><span class="status-pulse" aria-hidden="true"></span><strong id="simulationState">Predio estable</strong><small id="simulationHint">Sensores transmitiendo normalmente</small></p>
+        <div class="speed-control" aria-label="Velocidad de la simulación"><button class="is-active" type="button" data-speed="1" aria-pressed="true">1×</button><button type="button" data-speed="2" aria-pressed="false">2×</button><button type="button" data-speed="4" aria-pressed="false">4×</button></div>
+        <button class="control-button" id="pauseSimulation" type="button" aria-pressed="false"><span aria-hidden="true">Ⅱ</span> Pausa</button>
+        <button class="control-button" id="resetSimulation" type="button"><span aria-hidden="true">↺</span> Reiniciar</button>
+      </div>
+
+      <div class="command-grid">
+        <section class="field-card glass-panel" aria-labelledby="fieldMapTitle">
+          <div class="panel-title">
+            <div><span>PREDIO</span><h2 id="fieldMapTitle">Estado por sector</h2></div>
+            <div class="field-legend" aria-label="Leyenda de estados"><span><i class="legend-normal"></i> Normal</span><span><i class="legend-attention"></i> Atención</span><span><i class="legend-irrigation"></i> Riego</span><span><i class="legend-follow"></i> Seguimiento</span></div>
+          </div>
+          <div class="farm-map" id="farmMap" aria-label="Mapa esquemático del predio">
+            <div class="farm-map__water" aria-hidden="true"><i></i><span>ESTANQUE</span></div>
+            <svg class="farm-map__pipes" viewBox="0 0 760 410" preserveAspectRatio="none" aria-hidden="true"><path class="pipe-main" d="M38 349 C150 349 149 280 258 280 S397 187 492 187 S608 91 724 91"/><path class="pipe-flow" id="pipeFlow" d="M38 349 C150 349 149 280 258 280 S397 187 492 187 S608 91 724 91"/><path d="M258 280 L258 350"/><path d="M492 187 L492 295"/><path d="M605 91 L605 205"/></svg>
+            <button class="farm-sector farm-sector--p1" type="button" data-sector="paltos-01" data-state="normal" aria-label="Paltos 01, estado normal"><span class="sector-crop" aria-hidden="true"></span><b>Paltos 01</b><small>Normal</small></button>
+            <button class="farm-sector farm-sector--p2 is-selected" type="button" data-sector="paltos-02" data-state="normal" aria-label="Paltos 02, estado normal, sector seleccionado"><span class="sector-crop" aria-hidden="true"></span><b>Paltos 02</b><small id="p02MapState">Normal</small><i class="sector-ring" aria-hidden="true"></i></button>
+            <button class="farm-sector farm-sector--p3" type="button" data-sector="paltos-03" data-state="normal" aria-label="Paltos 03, estado normal"><span class="sector-crop" aria-hidden="true"></span><b>Paltos 03</b><small>Normal</small></button>
+            <button class="farm-sector farm-sector--u15" type="button" data-sector="uva-15" data-state="normal" aria-label="Uva 15, estado normal"><span class="sector-crop sector-crop--vine" aria-hidden="true"></span><b>Uva 15</b><small>Normal</small></button>
+            <button class="sensor-dot sensor-dot--a" type="button" data-sensor="P02-A" aria-label="Ver sensor de suelo P02-A"><i></i><span>P02-A</span></button>
+            <button class="sensor-dot sensor-dot--b" type="button" data-sensor="P02-B" aria-label="Ver sensor de suelo P02-B"><i></i><span>P02-B</span></button>
+            <div class="sensor-popover" id="sensorPopover" role="status" hidden><button type="button" id="sensorClose" aria-label="Cerrar detalle de sensor">×</button><span>SENSOR SUELO <b id="sensorName">P02-A</b></span><dl><div><dt>Humedad 20 cm</dt><dd id="sensorH20">34,1 %</dd></div><div><dt>Humedad 40 cm</dt><dd id="sensorH40">39,0 %</dd></div><div><dt>Conductividad</dt><dd>0,8 dS/m</dd></div><div><dt>Temperatura</dt><dd id="sensorTemp">18,4 °C</dd></div></dl><small>Datos simulados</small></div>
+            <div class="data-link" aria-hidden="true"><span></span><span></span><span></span><b>VITAIROS</b></div>
+          </div>
+          <div class="sector-summary"><span><i id="sectorStatusDot"></i><b id="sectorStatus">Sector estable</b></span><p id="sectorSummary">Sensores de suelo, ambiente y red hídrica transmiten sin novedades.</p><button type="button" id="focusP02">Volver a Paltos 02</button></div>
+        </section>
+
+        <section class="state-card glass-panel" aria-labelledby="stateTitle">
+          <div class="panel-title"><div><span>ESTADO ACTUAL</span><h2 id="stateTitle">Paltos 02</h2></div><span class="data-badge">Datos simulados</span></div>
+          <div class="state-metrics" id="stateMetrics">
+            <article class="metric-primary"><span>Humedad suelo <b>20 cm</b></span><strong><i id="metricH20">34,1</i><small>%</small></strong><em id="trendH20">Estable</em></article>
+            <article class="metric-primary"><span>Humedad suelo <b>40 cm</b></span><strong><i id="metricH40">39,0</i><small>%</small></strong><em id="trendH40">Estable</em></article>
+            <article><span>Temperatura</span><strong><i id="metricTemp">18,4</i><small>°C</small></strong></article>
+            <article><span>VPD</span><strong><i id="metricVpd">0,8</i><small>kPa</small></strong></article>
+            <article><span>Caudal</span><strong><i id="metricFlow">0,0</i><small>m³/h</small></strong></article>
+            <article><span>Presión</span><strong><i id="metricPressure">0,0</i><small>bar</small></strong></article>
+          </div>
+          <button class="variables-toggle" id="variablesToggle" type="button" aria-expanded="false" aria-controls="extraVariables">Ver variables <span aria-hidden="true">⌄</span></button>
+          <div class="extra-variables" id="extraVariables" hidden><span><b>Humedad relativa</b><i id="metricRh">71 %</i></span><span><b>ET₀</b><i id="metricEto">0,6 mm</i></span><span><b>Lluvia próxima</b><i id="metricRain">Sin señal</i></span><span><b>Último riego</b><i>22 h</i></span></div>
+        </section>
+
+        <section class="chart-card glass-panel" aria-labelledby="chartTitle">
+          <div class="panel-title chart-heading"><div><span>COMPORTAMIENTO DEL SECTOR</span><h2 id="chartTitle">Del cambio a la recuperación</h2></div><div class="chart-ranges" role="group" aria-label="Ventana de tiempo"><button type="button" data-range="6">6 h</button><button type="button" data-range="12">12 h</button><button class="is-active" type="button" data-range="24">24 h</button><button type="button" data-range="168">7 días <small>DEMO</small></button></div></div>
+          <div class="chart-legend" aria-label="Series del gráfico"><span><i class="line-h20"></i>Humedad 20 cm</span><span><i class="line-h40"></i>Humedad 40 cm</span><span><i class="line-temp"></i>Temperatura</span><span><i class="area-irrigation"></i>Riego</span></div>
+          <div class="trend-chart" id="trendChart">
+            <svg viewBox="0 0 900 330" role="img" aria-labelledby="chartSvgTitle chartSvgDesc" preserveAspectRatio="none">
+              <title id="chartSvgTitle">Evolución simulada de humedad, temperatura y riego</title><desc id="chartSvgDesc">La humedad desciende mientras aumenta la demanda ambiental y se recupera gradualmente después del riego.</desc>
+              <defs><linearGradient id="h20Fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#58d7c0" stop-opacity=".24"/><stop offset="1" stop-color="#58d7c0" stop-opacity="0"/></linearGradient><linearGradient id="irrigationFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4dafff" stop-opacity=".34"/><stop offset="1" stop-color="#4dafff" stop-opacity=".04"/></linearGradient><filter id="lineGlow"><feGaussianBlur stdDeviation="3" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+              <g class="chart-grid" aria-hidden="true"><path d="M56 42H874M56 108H874M56 174H874M56 240H874M56 292H874"/><path d="M56 42V292M260 42V292M465 42V292M669 42V292M874 42V292"/></g>
+              <g class="chart-axis" aria-hidden="true"><text x="12" y="47">ALTO</text><text x="12" y="178">MEDIO</text><text x="12" y="296">BAJO</text><text x="52" y="320">08:00</text><text x="248" y="320">10:00</text><text x="453" y="320">12:00</text><text x="657" y="320">14:00</text><text x="850" y="320">16:00</text></g>
+              <path id="irrigationArea" class="chart-irrigation" d=""/><path id="h20Area" class="chart-area" d=""/><path id="h20Line" class="chart-line chart-line--h20" d=""/><path id="h40Line" class="chart-line chart-line--h40" d=""/><path id="tempLine" class="chart-line chart-line--temp" d=""/><g id="chartEvents" class="chart-events" aria-hidden="true"></g><g class="chart-cursor" id="chartCursor" aria-hidden="true"><line x1="56" y1="38" x2="56" y2="292"/><circle cx="56" cy="100" r="6"/><text x="66" y="57">08:00</text></g>
+            </svg>
+            <div class="chart-empty" id="chartEmpty"><span>▶</span><p><strong>Observa un día agrícola completo</strong>La historia se dibujará aquí a medida que cambien el suelo y el ambiente.</p></div>
+          </div>
+          <div class="chart-caption"><span id="chartNarrative">Suelo estable · demanda ambiental moderada</span><small>Curvas conceptuales para demostración · no constituyen recomendación agronómica</small></div>
+        </section>
+
+        <section class="intelligence-card" id="intelligenceCard" aria-labelledby="intelligenceTitle">
+          <div class="intelligence-card__halo" aria-hidden="true"></div>
+          <header><div><span>VITAIROS</span><h2 id="intelligenceTitle">Agro Intelligence</h2></div><strong class="intelligence-state" id="intelligenceState"><i></i> Monitoreando</strong></header>
+          <div class="intelligence-copy"><span id="intelligenceKicker">CONDICIÓN ACTUAL</span><h3 id="recommendationTitle">Todo opera dentro del contexto esperado.</h3><p id="recommendationCopy">Combinamos lo que ocurre en el agua, el ambiente y la planta para detectar cambios que merecen revisión.</p></div>
+          <div class="context-convergence" id="contextConvergence" aria-label="Agua, Ambiente y Planta convergen en Agro Intelligence">
+            <div class="context-source context-source--water" data-context="water"><i aria-hidden="true"></i><span>AGUA</span><strong id="waterContext">Humedad estable</strong><small>humedad · caudal · presión</small></div>
+            <div class="context-source context-source--weather" data-context="weather"><i aria-hidden="true"></i><span>AMBIENTE</span><strong id="weatherContext">Demanda moderada</strong><small>temperatura · HR · VPD · ET₀</small></div>
+            <div class="context-source context-source--plant" data-context="plant"><i aria-hidden="true"></i><span>PLANTA</span><strong id="plantContext">Palto · seguimiento</strong><small>cultivo · etapa · último riego</small></div>
+            <svg class="context-flow" viewBox="0 0 520 280" preserveAspectRatio="none" aria-hidden="true"><path d="M84 62 C154 62 164 140 252 140"/><path d="M84 218 C154 218 164 140 252 140"/><path d="M438 140 C363 140 347 140 268 140"/></svg>
+            <div class="context-core"><span>V</span><strong>AGRO<br>INTELLIGENCE</strong><i></i></div>
+          </div>
+          <div class="recommendation-reasons" id="recommendationReasons" hidden><span>¿Por qué?</span><ul><li><i aria-hidden="true">↘</i><b>Humedad</b><strong id="reasonHumidity">descendiendo</strong></li><li><i aria-hidden="true">↗</i><b>Demanda ambiental</b><strong id="reasonDemand">elevada</strong></li><li><i aria-hidden="true">○</i><b>Lluvia próxima</b><strong id="reasonRain">sin señal</strong></li><li><i aria-hidden="true">◷</i><b>Último riego</b><strong id="reasonLastIrrigation">22 h</strong></li></ul></div>
+          <div class="decision-zone" id="decisionZone" hidden><p><span>VITAIROS recomienda.</span><strong>La persona decide.</strong></p><div><button class="button button--primary" type="button" data-decision="approve">Aprobar recomendación</button><button type="button" data-decision="adjust">Ajustar</button><button type="button" data-decision="discard">Descartar</button></div></div>
+          <p class="intelligence-disclaimer">Datos simulados · La demostración no reemplaza evaluación agronómica ni configura parámetros oficiales.</p>
+        </section>
+
+        <section class="soil-card glass-panel" aria-labelledby="soilTitle">
+          <div class="panel-title"><div><span>RESPUESTA DEL SUELO</span><h2 id="soilTitle">Perfil de humedad</h2></div><span class="data-badge">Paltos 02</span></div>
+          <div class="soil-visual" id="soilVisual"><div class="soil-plant" aria-hidden="true"><span class="plant-crown"><i></i><i></i><i></i><i></i><i></i></span><span class="plant-trunk"></span><span class="plant-roots"><i></i><i></i><i></i></span></div><div class="soil-surface"><span>SUPERFICIE</span></div><div class="soil-layer soil-layer--20"><span><b>20 cm</b><i id="soil20Label">34,1 %</i></span><div class="soil-moisture" id="soil20Moisture"></div><em>Sensor P02-A</em></div><div class="soil-layer soil-layer--40"><span><b>40 cm</b><i id="soil40Label">39,0 %</i></span><div class="soil-moisture" id="soil40Moisture"></div><em>Sensor P02-A</em></div><div class="soil-drops" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></div>
+          <p id="soilExplanation">Ambas profundidades se mantienen estables. La capa superficial responde antes a los cambios ambientales.</p>
+        </section>
+
+        <section class="irrigation-card glass-panel" id="irrigationCard" aria-labelledby="irrigationTitle" hidden>
+          <div class="irrigation-card__head"><div><span class="live-dot"></span><div><small>RIEGO EN VIVO</small><h2 id="irrigationTitle">Riego activo</h2></div></div><span>Datos simulados</span></div>
+          <div class="valve-visual"><div class="valve" id="valveVisual" aria-hidden="true"><span></span><i></i></div><p><span>ESTADO VÁLVULA</span><strong id="valveState">ABIERTA</strong></p></div>
+          <dl class="irrigation-metrics"><div><dt>Sector</dt><dd>Paltos 02</dd></div><div><dt>Duración</dt><dd id="irrigationDuration">00:00:00</dd></div><div><dt>Caudal</dt><dd><i id="irrigationFlow">18,6</i> m³/h</dd></div><div><dt>Volumen</dt><dd><i id="irrigationVolume">0,0</i> m³</dd></div><div><dt>Presión</dt><dd><i id="irrigationPressure">2,4</i> bar</dd></div></dl><div class="irrigation-wave" aria-hidden="true"><i></i><i></i><i></i></div>
+        </section>
+
+        <section class="value-card glass-panel" aria-labelledby="valueTitle">
+          <div class="panel-title"><div><span>VALOR VISIBLE</span><h2 id="valueTitle">Lo que Agro Intelligence está haciendo</h2></div></div>
+          <div class="value-flow"><article><span>Conectó</span><strong id="valueConnected">8</strong><small>variables</small></article><article><span>Detectó</span><strong id="valueDetected">0</strong><small>evento relevante</small></article><article><span>Contextualizó</span><strong class="value-context">A + A + P</strong><small>Agua · Ambiente · Planta</small></article><article><span>Generó</span><strong id="valueGenerated">0</strong><small>recomendación</small></article><article><span>Registró</span><strong id="valueDecision">0</strong><small>decisión</small></article><article><span>Seguimiento</span><strong class="value-follow" id="valueFollow">Listo</strong><small>estado del flujo</small></article></div>
+          <small class="value-note">Contadores del flujo demostrativo · no corresponden a resultados de una operación real.</small>
+        </section>
+
+        <section class="timeline-card glass-panel" aria-labelledby="timelineTitle">
+          <div class="panel-title"><div><span>TRAZABILIDAD VIVA</span><h2 id="timelineTitle">Lo que ocurrió y cuándo</h2></div><span class="timeline-live"><i></i> EN VIVO</span></div>
+          <ol class="live-timeline" id="liveTimeline" aria-live="polite"><li class="is-current"><time>08:00</time><i></i><div><strong>Datos actualizados</strong><span>8 variables conectadas en Paltos 02</span></div></li></ol>
+        </section>
+
+        <section class="outcome-card glass-panel" id="outcomeCard" aria-labelledby="outcomeTitle" hidden>
+          <div class="panel-title"><div><span>RESPUESTA MONITOREADA</span><h2 id="outcomeTitle">Antes y después</h2></div><strong>Seguimiento activo</strong></div>
+          <div class="before-after"><article><span>ANTES</span><div class="outcome-gauge is-before"><i></i></div><h3>Humedad descendiendo</h3><p>Alerta activa · riego pendiente</p></article><div class="before-after__flow" aria-hidden="true"><span>V</span><i></i></div><article><span>DESPUÉS</span><div class="outcome-gauge is-after"><i></i></div><h3>Humedad recuperándose</h3><p>Riego ejecutado · seguimiento activo</p></article></div>
+        </section>
+      </div>
+    </section>
+
+    <section class="command-view command-view--secondary" id="eventsView" data-view-panel="events" aria-labelledby="eventsTitle" hidden>
+      <header class="secondary-heading"><div><p class="eyebrow"><span></span> EVENTOS</p><h1 id="eventsTitle">Señales que merecen atención.</h1><p>Un feed claro y priorizado. Cada evento conserva su contexto y estado.</p></div><button class="button button--secondary" type="button" data-return-field>Volver al predio</button></header>
+      <div class="event-feed" id="eventFeed"><article class="event-item is-active"><time>14:30</time><i></i><div><span>HUMEDAD · PALTOS 02</span><h2>Humedad descendiendo</h2><p>La señal superficial desciende junto con una mayor demanda ambiental.</p></div><strong>En revisión</strong></article><article><time>11:18</time><i></i><div><span>RED HÍDRICA · PALTOS 01</span><h2>Presión fuera de rango</h2><p>Desviación temporal ya normalizada en la ventana de seguimiento.</p></div><strong>Resuelto</strong></article><article><time>AYER</time><i></i><div><span>RIEGO · UVA 15</span><h2>Riego más largo de lo esperado</h2><p>Duración contrastada con programación y registro de terreno.</p></div><strong>Cerrado</strong></article><article><time>28 NOV</time><i></i><div><span>REGISTRO · PALTOS 03</span><h2>Registro pendiente</h2><p>Falta completar el motivo asociado a una decisión anterior.</p></div><strong>Pendiente</strong></article></div>
+      <p class="secondary-disclaimer">Eventos y horarios simulados para explicar el flujo de producto.</p>
+    </section>
+
+    <section class="command-view command-view--secondary" id="historyView" data-view-panel="history" aria-labelledby="historyTitle" hidden>
+      <header class="secondary-heading"><div><p class="eyebrow"><span></span> HISTORIAL</p><h1 id="historyTitle">Decisiones con trazabilidad.</h1><p>Qué ocurrió, qué recomendó VITAIROS y qué decidió la persona.</p></div><button class="button button--secondary" type="button" data-return-field>Volver al predio</button></header>
+      <div class="history-table" role="table" aria-label="Historial simulado de decisiones"><div class="history-row history-row--head" role="row"><span>Fecha</span><span>Sector</span><span>Evento</span><span>Recomendación</span><span>Decisión</span><span>Estado</span></div><div class="history-row" role="row"><time>30 nov · 14:35</time><strong>Paltos 02</strong><span>Humedad descendiendo</span><span>Revisar inicio de riego</span><span id="historyDecision">Pendiente</span><em id="historyStatus">En revisión</em></div><div class="history-row" role="row"><time>29 nov · 11:24</time><strong>Paltos 01</strong><span>Presión fuera de rango</span><span>Revisar red del sector</span><span>Validación en terreno</span><em>Resuelto</em></div><div class="history-row" role="row"><time>28 nov · 15:10</time><strong>Uva 15</strong><span>Riego prolongado</span><span>Revisar duración</span><span>Ajuste registrado</span><em>Seguimiento</em></div></div>
+      <p class="secondary-disclaimer">Historial demostrativo · no representa decisiones ni datos de un cliente real.</p>
+    </section>
+  </main>
+
+  <section class="attract-mode" id="attractMode" aria-labelledby="attractTitle" hidden><button type="button" class="attract-mode__close" id="attractClose" aria-label="Cerrar modo de atracción">×</button><div class="attract-visual" aria-hidden="true"><div class="attract-field"><i></i><i></i><i></i><i></i></div><div class="attract-signal"><i></i><i></i><i></i></div><div class="attract-core"><span>V</span><i></i><i></i></div></div><p>VITAIROS</p><h2 id="attractTitle">Agro Intelligence</h2><h3>Del dato de campo a una decisión con contexto.</h3><button class="button button--primary" id="attractStart" type="button">Toca para simular un día</button><small>Experiencia demostrativa · datos simulados</small></section>
+
+  <section class="commercial-close" id="commercialClose" aria-labelledby="commercialTitle" hidden><button class="commercial-close__dismiss" id="commercialDismiss" type="button" aria-label="Cerrar">×</button><div class="commercial-close__mark"><img src="../vitairos-logo.webp" width="112" height="160" alt="" aria-hidden="true"></div><p>FLUJO DEMOSTRATIVO COMPLETADO</p><h2 id="commercialTitle" tabindex="-1">De datos dispersos a una decisión trazable.</h2><span>Visibilidad, contexto y seguimiento para una operación agrícola conectada.</span><div><a class="button button--primary" href="/agro-intelligence/#diagnostico" data-track="agro_demo_contact_click">Evaluar mi operación</a><a class="button button--secondary" href="/agro-intelligence/">Conocer Agro Intelligence</a><button type="button" id="replayDemo">Repetir demo</button></div><small>Datos simulados · no representa resultados agronómicos ni comerciales reales.</small></section>
+
+  <div class="demo-toast" id="demoToast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>
