@@ -1,6 +1,6 @@
-# VITAIROS Industrial AI · Mining Command Center
+# VITAIROS Industrial AI · Demo documental
 
-La demo vive en `/vitairos-industrial-ai/demo/` como una extensión nativa de la landing industrial. Utiliza exclusivamente datos simulados y la operación ficticia `Operación Demostrativa VITAIROS`.
+La demo vive en `/vitairos-industrial-ai/demo/` como una extensión nativa de la landing industrial. Representa el MVP real: transformar reportes y documentos operacionales en datos estructurados, trazables y listos para usar.
 
 ## Preview local
 
@@ -12,49 +12,52 @@ python -m http.server 4175 --bind 127.0.0.1
 
 Abrir `http://127.0.0.1:4175/vitairos-industrial-ai/demo/`.
 
-## Historia
+## Flujo
 
-`operación → activos → telemetría → cambio → evento → interpretación → contexto → recomendación → decisión humana → acción → respuesta → trazabilidad`
+`documento → extracción inteligente → reglas → control humano por excepción → dato estructurado → integración`
 
-- Caso principal: correa transportadora `CV-02`.
-- Secuencia determinista de 78 segundos a 1×; también incluye 2×, 4×, pausa y reinicio.
-- El modo manual se detiene ante la recomendación y espera una decisión humana.
-- El modo feria completa el flujo y rotula la aprobación como `Decisión humana simulada`.
-- No se afirma una falla real, mantenimiento predictivo definitivo ni una recomendación técnica oficial.
+- Tres plantillas demostrativas: reporte de turno, registro de inspección y consolidado operacional.
+- Simulación determinista de 70 segundos a 1×, con 2×, 4×, pausa y reinicio.
+- En modo manual, la demo se detiene ante una excepción y espera validación humana.
+- En modo feria, completa el flujo con el rótulo `Decisión humana simulada`.
+- Los documentos, nombres y valores son ficticios y están marcados como datos simulados.
+
+## Evidencia mostrada
+
+La franja de evidencia reproduce únicamente resultados ya documentados de pruebas controladas:
+
+- 24/24 documentos procesados.
+- 208 campos evaluados.
+- 89,42 % de exactitud normalizada.
+- 38/38 pruebas automatizadas.
+- TRL 4 declarado como prototipo funcional.
+
+No se presentan como resultados productivos, ventas, ROI o desempeño de clientes.
 
 ## Arquitectura
 
-`demo.js` mantiene responsabilidades separadas:
+`demo.js` separa:
 
-- `demoData`: activos, escenarios y eventos.
-- `scenarioEngine`: selección y contexto del escenario.
-- `simulationEngine`: reloj virtual, progreso, velocidad, pausa y decisión.
+- `demoData`: documentos y campos demostrativos.
+- `scenarioEngine`: selección de plantilla y caso.
+- `simulationEngine`: secuencia determinista, pausa, velocidad y validación.
 - `UI`: representación, navegación, accesibilidad y deep links.
 
-La separación prepara el reemplazo futuro de `simulationEngine` por `realTelemetryAdapter` sin rehacer la experiencia de interfaz. La demo no implementa backend, IA real, APIs externas, MQTT, autenticación ni tracking de terceros.
+La separación prepara el reemplazo futuro de `simulationEngine` por `realDocumentAdapter`. No existe backend, IA real, APIs externas, credenciales, login ni tracking de terceros.
 
 ## Deep links
 
-- `?view=events`
+- `?view=exceptions`
 - `?view=history`
-- `?scenario=pb03-pressure`
-- `?scenario=ml01-energy`
-- `?scenario=inspection-gap`
+- `?scenario=inspection-record`
+- `?scenario=operational-summary`
 - `?mode=presentation`
 - `?attract=1`
 
-Los parámetros pueden combinarse.
-
-## Analytics preparado
-
-Si existe `window.dataLayer`, se publican eventos `industrial_demo_*`. También se emite el evento desacoplado `vitairos:analytics`.
-
-## QA y capturas
+## QA
 
 ```powershell
 node tests/industrial-demo-qa.mjs
 ```
 
-Valida 1920×1080, 1440, 1024×768, 768, 390 y 320; touch, reduced motion, deep links, reinicio, reproducibilidad, presentación, modo de atracción, CTA de landing, errores de runtime/red y overflow horizontal.
-
-Las capturas se generan en `artifacts/mining-intelligence-demo/`.
+Las capturas se generan en `artifacts/industrial-document-intelligence-demo/`.
