@@ -80,6 +80,7 @@ try {
   check(/Agua · Ambiente · Planta/.test(html), 'Falta la firma Agua + Ambiente + Planta.');
   check(/href="\/agro-intelligence\/#diagnostico"/.test(html), 'Falta CTA al diagnóstico.');
   check(/class="attract-core"><img src="\.\.\/vitairos-logo\.webp"/.test(html) && !/class="attract-core"><span>V<\/span>/.test(html), 'El modo de atracción no usa el isotipo real de VITAIROS.');
+  check(/class="context-core"><img src="\.\.\/vitairos-logo\.webp"/.test(html) && !/class="context-core"><span>V<\/span>/.test(html), 'El núcleo de Agro Intelligence no usa el isotipo real de VITAIROS.');
   check(!/localhost|127\.0\.0\.1/.test(html), 'El HTML hardcodea un host local.');
   check(!/Math\.random/.test(script), 'La simulación usa valores aleatorios.');
   check(!/navigator\.serviceWorker|serviceWorker\.register/.test(script), 'La demo registra un service worker.');
