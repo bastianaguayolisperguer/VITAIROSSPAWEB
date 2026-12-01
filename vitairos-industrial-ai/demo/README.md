@@ -17,9 +17,12 @@ Abrir `http://127.0.0.1:4175/vitairos-industrial-ai/demo/`.
 `documento → extracción inteligente → reglas → control humano por excepción → dato estructurado → integración`
 
 - Tres plantillas demostrativas: reporte de turno, registro de inspección y consolidado operacional.
-- Simulación determinista de 70 segundos a 1×, con 2×, 4×, pausa y reinicio.
+- Simulación determinista de 26 segundos a 1×, con 2×, 4×, pausa y reinicio.
+- Navegación manual por siete etapas, con avance, retroceso y acceso directo a la decisión humana.
+- Relación interactiva entre cada campo estructurado y su origen en el documento.
 - En modo manual, la demo se detiene ante una excepción y espera validación humana.
 - En modo feria, completa el flujo con el rótulo `Decisión humana simulada`.
+- Confirmar y corregir habilitan la salida; dejar pendiente mantiene bloqueada la integración.
 - Los documentos, nombres y valores son ficticios y están marcados como datos simulados.
 
 ## Evidencia mostrada
@@ -45,6 +48,22 @@ No se presentan como resultados productivos, ventas, ROI o desempeño de cliente
 
 La separación prepara el reemplazo futuro de `simulationEngine` por `realDocumentAdapter`. No existe backend, IA real, APIs externas, credenciales, login ni tracking de terceros.
 
+## Conversión
+
+Los CTA comerciales reutilizan el canal corporativo verificado `contacto@vitairos.com` mediante enlaces `mailto:` con asunto y contexto predefinidos. La demo no contiene un formulario ornamental ni simula envíos exitosos. Una integración de agenda o captación dentro de la experiencia queda como trabajo futuro sujeto a infraestructura y aprobación de privacidad.
+
+Eventos semánticos disponibles mediante `dataLayer` existente, si está presente, y `vitairos:analytics`:
+
+- `industrial_demo_open`
+- `industrial_demo_explore_click`
+- `industrial_demo_simulation_start`
+- `industrial_demo_auto_start`
+- `industrial_demo_stage_navigate`
+- `industrial_demo_decision`
+- `industrial_demo_complete`
+- `industrial_demo_conversion_view`
+- `industrial_demo_contact_click`
+
 ## Deep links
 
 - `?view=exceptions`
@@ -60,4 +79,4 @@ La separación prepara el reemplazo futuro de `simulationEngine` por `realDocume
 node tests/industrial-demo-qa.mjs
 ```
 
-Las capturas se generan en `artifacts/industrial-document-intelligence-demo/`.
+Las capturas del Hito 6 se generan en `artifacts/hito-6-pavo-real/`. Las capturas de la versión base se preservan en `artifacts/industrial-document-intelligence-demo/`.
