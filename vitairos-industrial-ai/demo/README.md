@@ -50,7 +50,16 @@ La separación prepara el reemplazo futuro de `simulationEngine` por `realDocume
 
 ## Conversión
 
-Los CTA comerciales reutilizan el canal corporativo verificado `contacto@vitairos.com` mediante enlaces `mailto:` con asunto y contexto predefinidos. La demo no contiene un formulario ornamental ni simula envíos exitosos. Una integración de agenda o captación dentro de la experiencia queda como trabajo futuro sujeto a infraestructura y aprobación de privacidad.
+El Hito 6.1 establece una jerarquía inequívoca:
+
+- Principal: **Solicitar demostración técnica**.
+- Secundario: **Explorar un piloto**.
+
+Los CTA reutilizan el canal corporativo verificado `contacto@vitairos.com` mediante enlaces `mailto:` con asunto y contexto predefinidos. El correo también se muestra como texto y puede copiarse sin salir de la demo.
+
+Como alternativa, la experiencia enlaza al formulario corporativo real en `/#diagnostico`. Ese formulario tiene validación, consentimiento, honeypot y estados reales de envío mediante la integración FormSubmit ya existente. No se duplica dentro de la demo para evitar una segunda implementación de captación y privacidad.
+
+No existe una agenda o WhatsApp corporativo autorizado en el repositorio. La demo no contiene un formulario ornamental ni simula envíos o reuniones agendadas.
 
 Eventos semánticos disponibles mediante `dataLayer` existente, si está presente, y `vitairos:analytics`:
 
@@ -63,6 +72,12 @@ Eventos semánticos disponibles mediante `dataLayer` existente, si está present
 - `industrial_demo_complete`
 - `industrial_demo_conversion_view`
 - `industrial_demo_contact_click`
+- `industrial_demo_contact_copy`
+- `industrial_demo_form_fallback_click`
+
+## SEO
+
+La demo conserva `noindex,follow`. La landing indexable y canónica continúa siendo `/vitairos-industrial-ai/`, por lo que la experiencia interactiva funciona como activo de conversión sin competir con la página principal en resultados orgánicos. Antes de indexar la demo sería necesario definir copy SEO diferenciado, canonical absoluto y estrategia de enlazado específica.
 
 ## Deep links
 
@@ -79,4 +94,4 @@ Eventos semánticos disponibles mediante `dataLayer` existente, si está present
 node tests/industrial-demo-qa.mjs
 ```
 
-Las capturas del Hito 6 se generan en `artifacts/hito-6-pavo-real/`. Las capturas de la versión base se preservan en `artifacts/industrial-document-intelligence-demo/`.
+Las capturas del Hito 6.1 se generan en `artifacts/hito-6-1-preproduction/`. Las capturas del Hito 6 se preservan en `artifacts/hito-6-pavo-real/` y las de la versión base en `artifacts/industrial-document-intelligence-demo/`.

@@ -65,6 +65,23 @@
     toast.timer = setTimeout(() => { node.hidden = true; }, 2600);
   };
 
+  const copyText = async (value) => {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(value);
+      return;
+    }
+    const field = document.createElement('textarea');
+    field.value = value;
+    field.setAttribute('readonly', '');
+    field.style.position = 'fixed';
+    field.style.opacity = '0';
+    document.body.appendChild(field);
+    field.select();
+    const copied = document.execCommand('copy');
+    field.remove();
+    if (!copied) throw new Error('copy_failed');
+  };
+
   const phaseAt = (progress, decision) => {
     if (progress < .08) return 'ready';
     if (progress < .20) return 'document';
@@ -596,6 +613,24 @@
       }
     });
   });
+
+  $$('[data-copy-email]').forEach((button) => button.addEventListener('click', async () => {
+    const original = 'Copiar correo';
+    try {
+      await copyText('contacto@vitairos.com');
+      button.textContent = 'Correo copiado';
+      button.dataset.copyState = 'success';
+      toast('Correo corporativo copiado.');
+      track('industrial_demo_contact_copy', { success: true, scenario: scenarioEngine.current });
+      setTimeout(() => {
+        button.textContent = original;
+        delete button.dataset.copyState;
+      }, 2400);
+    } catch {
+      toast('No pudimos copiarlo. Usa contacto@vitairos.com.');
+      track('industrial_demo_contact_copy', { success: false, scenario: scenarioEngine.current });
+    }
+  }));
 
   $('showFields').addEventListener('click', () => {
     const expanded = $('showFields').getAttribute('aria-expanded') === 'true';

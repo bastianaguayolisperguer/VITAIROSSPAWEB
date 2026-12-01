@@ -10,9 +10,10 @@ const port = Number(process.env.INDUSTRIAL_DEMO_QA_PORT || 4186);
 const baseUrl = `http://127.0.0.1:${port}`;
 const demoUrl = `${baseUrl}/vitairos-industrial-ai/demo/`;
 const edgePath = 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe';
-const screenshotDir = path.join(repoRoot, 'artifacts', 'hito-6-pavo-real');
+const screenshotDir = path.join(repoRoot, 'artifacts', 'hito-6-1-preproduction');
 const failures = [];
 const results = [];
+const commercialAudit = {};
 let browser;
 
 const check = (condition, message) => {
@@ -84,13 +85,15 @@ const screenshotState = async (page, name, progress, options = {}) => {
 };
 
 try {
-  const [html, script, readme, landing, css, logo] = await Promise.all([
+  const [html, script, readme, landing, css, logo, corporateHome, homepageScript] = await Promise.all([
     readFile(path.join(repoRoot, 'vitairos-industrial-ai', 'demo', 'index.html'), 'utf8'),
     readFile(path.join(repoRoot, 'vitairos-industrial-ai', 'demo', 'demo.js'), 'utf8'),
     readFile(path.join(repoRoot, 'vitairos-industrial-ai', 'demo', 'README.md'), 'utf8'),
     readFile(path.join(repoRoot, 'vitairos-industrial-ai', 'index.html'), 'utf8'),
     readFile(path.join(repoRoot, 'vitairos-industrial-ai', 'demo', 'demo.css'), 'utf8'),
-    readFile(path.join(repoRoot, 'vitairos-industrial-ai', 'demo', 'assets', 'vitairos-industrial-ai-mark.svg'), 'utf8')
+    readFile(path.join(repoRoot, 'vitairos-industrial-ai', 'demo', 'assets', 'vitairos-industrial-ai-mark.svg'), 'utf8'),
+    readFile(path.join(repoRoot, 'index.html'), 'utf8'),
+    readFile(path.join(repoRoot, 'assets', 'homepage.js'), 'utf8')
   ]);
 
   check(/name="robots" content="noindex,follow"/.test(html), 'Falta noindex,follow.');
@@ -111,6 +114,27 @@ try {
   const mailtoTargets = [...html.matchAll(/href="(mailto:[^"]+)"/g)].map((match) => match[1]);
   check(mailtoTargets.length >= 5, 'Faltan oportunidades de conversión verificables.');
   check(mailtoTargets.every((target) => target.startsWith('mailto:contacto@vitairos.com')), 'Existe un CTA comercial fuera del canal corporativo verificado.');
+  check(mailtoTargets.every((target) => {
+    const url = new URL(target);
+    return Boolean(url.searchParams.get('subject') && url.searchParams.get('body'));
+  }), 'Existe un mailto sin asunto o mensaje predefinido.');
+  check((html.match(/>Solicitar demostración técnica<\/a>/g) || []).length >= 3, 'El CTA principal no es inequívoco.');
+  check((html.match(/>Explorar un piloto<\/a>/g) || []).length >= 2, 'El CTA secundario no es consistente.');
+  check((html.match(/data-copy-email/g) || []).length === 2 && (html.match(/>contacto@vitairos\.com<\/a>/g) || []).length === 2, 'Falta correo visible y copiable en hero o cierre.');
+  check((html.match(/href="\/#diagnostico"/g) || []).length === 2, 'Falta acceso alternativo al formulario corporativo.');
+  check(/<form[^>]+formsubmit\.co\/[a-f0-9]+[^>]+id="diagnosticForm"/i.test(corporateHome), 'El formulario corporativo real no está disponible.');
+  check(/name="privacy_consent"[^>]+required/.test(corporateHome) && /name="_honey"/.test(corporateHome), 'El formulario corporativo no conserva consentimiento o honeypot.');
+  check(/form\.addEventListener\('submit'/.test(homepageScript) && /data\.success/.test(homepageScript), 'El formulario corporativo no valida la respuesta real del proveedor.');
+  check(!/calendly|wa\.me|whatsapp|hubspot/i.test(corporateHome + html), 'Apareció un canal comercial no autorizado.');
+  Object.assign(commercialAudit, {
+    primaryCta: 'Solicitar demostración técnica',
+    secondaryCta: 'Explorar un piloto',
+    mailtoCount: mailtoTargets.length,
+    visibleEmailCount: (html.match(/>contacto@vitairos\.com<\/a>/g) || []).length,
+    copyEmailControls: (html.match(/data-copy-email/g) || []).length,
+    formFallbackLinks: (html.match(/href="\/#diagnostico"/g) || []).length,
+    demoRobots: 'noindex,follow'
+  });
 
   await mkdir(screenshotDir, { recursive: true });
   browser = await chromium.launch({ headless: true, executablePath: edgePath });
@@ -148,7 +172,12 @@ try {
       overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
       brokenImages: [...document.images].filter((image) => image.complete && image.naturalWidth === 0).map((image) => image.src),
       unnamedControls: [...document.querySelectorAll('a,button,select')].filter((node) => node.getClientRects().length && !(node.getAttribute('aria-label') || node.textContent || '').trim()).length,
-      primaryHeight: document.querySelector('#exploreTechnology').getBoundingClientRect().height,
+      primaryHeight: document.querySelector('.hero-actions .button--primary').getBoundingClientRect().height,
+      primaryText: document.querySelector('.hero-actions .button--primary')?.textContent?.trim(),
+      primaryHref: document.querySelector('.hero-actions .button--primary')?.getAttribute('href'),
+      secondaryText: document.querySelector('.hero-actions .button--outline')?.textContent?.trim(),
+      visibleEmail: Boolean(document.querySelector('.hero-copy .contact-utility a[href^="mailto:"]')?.getClientRects().length),
+      copyControl: Boolean(document.querySelector('.hero-copy [data-copy-email]')?.getClientRects().length),
       phase: document.body.dataset.phase,
       reviewVisible: Boolean(document.querySelector('#exceptionReview').getClientRects().length),
       openEvents: window.dataLayer.filter((item) => item.event === 'industrial_demo_open').length,
@@ -162,6 +191,9 @@ try {
     check(audit.brokenImages.length === 0, `${viewport.name}: imágenes rotas.`);
     check(audit.unnamedControls === 0, `${viewport.name}: controles sin nombre.`);
     check(audit.primaryHeight >= 42, `${viewport.name}: CTA principal menor a 42px.`);
+    check(audit.primaryText === 'Solicitar demostración técnica' && audit.primaryHref?.startsWith('mailto:contacto@vitairos.com'), `${viewport.name}: CTA principal inválido.`);
+    check(audit.secondaryText === 'Explorar la tecnología', `${viewport.name}: CTA de exploración inválido.`);
+    check(audit.visibleEmail && audit.copyControl, `${viewport.name}: alternativa de correo no visible.`);
     check(audit.phase === 'human' && audit.reviewVisible, `${viewport.name}: revisión humana no visible.`);
     check(audit.openEvents === 1, `${viewport.name}: evento open inválido.`);
     check(audit.logoSrc?.includes('vitairos-industrial-ai-mark.svg'), `${viewport.name}: logo industrial incorrecto.`);
@@ -170,7 +202,7 @@ try {
     await context.close();
   }
 
-  const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce', locale: 'es-CL', hasTouch: true });
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce', locale: 'es-CL', hasTouch: true, permissions: ['clipboard-read', 'clipboard-write'] });
   const page = await context.newPage();
   await page.addInitScript(() => { window.dataLayer = []; });
   const observed = observe(page);
@@ -179,6 +211,10 @@ try {
   check(await page.locator('#scenarioSelect').inputValue() === 'inspection-record', 'Deep link de escenario no funciona.');
   await page.locator('[data-return-flow]').first().click();
   check(await page.locator('#flowView').isVisible(), 'Volver al flujo no funciona.');
+  await page.locator('[data-copy-email]').first().click();
+  check((await page.evaluate(() => navigator.clipboard.readText())) === 'contacto@vitairos.com', 'Copiar correo no escribe la dirección corporativa.');
+  check((await page.locator('[data-copy-email]').first().textContent()).trim() === 'Correo copiado', 'Copiar correo no confirma el resultado real.');
+  check((await page.locator('.hero-copy a[data-track="industrial_demo_form_fallback_click"]').getAttribute('href')) === '/#diagnostico', 'El fallback del hero no conduce al formulario corporativo.');
 
   const first = await page.evaluate(() => window.__industrialDemo.setProgress(.52, { running: false }).state);
   await page.evaluate(() => window.__industrialDemo.reset());
@@ -201,14 +237,18 @@ try {
   await page.evaluate(() => window.__industrialDemo.setProgress(.80, { decision: 'correct', running: false }));
   check(await page.locator('#integrationPanel').isVisible(), 'La corrección no habilita integración.');
   check(await page.locator('#momentCta').isVisible(), 'Falta CTA contextual tras validar.');
+  check((await page.locator('#momentCta .button').textContent()).trim() === 'Explorar un piloto', 'El CTA contextual no usa el texto secundario aprobado.');
   check((await page.locator('#structuredOutput').textContent()).includes('REPORTE-024'), 'La salida no contiene el documento.');
   check((await page.locator('#structuredOutput').textContent()).includes('"version": 2'), 'La corrección no crea una nueva versión trazable.');
 
   await page.evaluate(() => window.__industrialDemo.goToStage(6));
   check(await page.locator('#commercialClose').isVisible(), 'El cierre comercial integrado no aparece.');
   check((await page.locator('#commercialClose a.button--primary').getAttribute('href')).startsWith('mailto:contacto@vitairos.com'), 'El CTA final no usa el canal corporativo.');
+  check((await page.locator('#commercialClose a.button--primary').textContent()).trim() === 'Solicitar demostración técnica', 'El CTA final principal no es inequívoco.');
+  check((await page.locator('#commercialClose .button--outline').textContent()).trim() === 'Explorar un piloto', 'El CTA final secundario no es consistente.');
+  check((await page.locator('#commercialClose a[data-track="industrial_demo_form_fallback_click"]').getAttribute('href')) === '/#diagnostico', 'El fallback final no conduce al formulario corporativo.');
   const interactionEvents = await page.evaluate(() => window.dataLayer.map((item) => item.event));
-  check(interactionEvents.includes('industrial_demo_decision') && interactionEvents.includes('industrial_demo_complete') && interactionEvents.includes('industrial_demo_conversion_view'), 'Faltan eventos del embudo en la interacción.');
+  check(interactionEvents.includes('industrial_demo_decision') && interactionEvents.includes('industrial_demo_complete') && interactionEvents.includes('industrial_demo_conversion_view') && interactionEvents.includes('industrial_demo_contact_copy'), 'Faltan eventos del embudo en la interacción.');
 
   await page.evaluate(() => window.__industrialDemo.reset());
   const reset = await page.evaluate(() => ({
@@ -257,9 +297,32 @@ try {
     href: document.querySelector('.btn--demo')?.getAttribute('href'),
     text: document.querySelector('.btn--demo')?.textContent?.trim(),
     demoVisible: Boolean(document.querySelector('.btn--demo')?.getClientRects().length),
-    primaryVisible: Boolean(document.querySelector('.btn--primary')?.getClientRects().length)
+    primaryVisible: Boolean(document.querySelector('.btn--primary')?.getClientRects().length),
+    robots: document.querySelector('meta[name="robots"]')?.content,
+    canonical: document.querySelector('link[rel="canonical"]')?.href
   }));
   check(landingAudit.overflow <= 1 && landingAudit.href === './demo/' && landingAudit.text === 'Ver demo interactiva' && landingAudit.demoVisible && landingAudit.primaryVisible, `CTA landing inválido: ${JSON.stringify(landingAudit)}.`);
+  check(landingAudit.robots?.startsWith('index,follow') && landingAudit.canonical === 'https://www.vitairos.com/vitairos-industrial-ai/', `SEO de landing inválido: ${JSON.stringify(landingAudit)}.`);
+  await landingPage.goto(`${baseUrl}/#diagnostico`, { waitUntil: 'networkidle' });
+  const formAudit = await landingPage.evaluate(() => {
+    const form = document.querySelector('#diagnosticForm');
+    return {
+      action: form?.action,
+      method: form?.method,
+      steps: form?.querySelectorAll('.diagnostic-step').length,
+      privacyRequired: document.querySelector('#privacyConsent')?.required,
+      honeypot: Boolean(form?.querySelector('input[name="_honey"]')),
+      statusRegion: document.querySelector('#diagnosticFormStatus')?.getAttribute('role'),
+      rootRobots: document.querySelector('meta[name="robots"]')?.content
+    };
+  });
+  check(formAudit.action?.startsWith('https://formsubmit.co/') && formAudit.method === 'post' && formAudit.steps === 4 && formAudit.privacyRequired && formAudit.honeypot && formAudit.statusRegion === 'status', `Formulario corporativo inválido: ${JSON.stringify(formAudit)}.`);
+  check(formAudit.rootRobots === 'index, follow', `SEO corporativo inválido: ${JSON.stringify(formAudit)}.`);
+  Object.assign(commercialAudit, {
+    industrialLandingRobots: landingAudit.robots,
+    industrialLandingCanonical: landingAudit.canonical,
+    corporateForm: formAudit
+  });
   check(landingObserved.consoleErrors.length === 0 && landingObserved.pageErrors.length === 0 && landingObserved.failedRequests.length === 0, 'Landing con errores.');
   await landingContext.close();
 
@@ -277,30 +340,31 @@ try {
   const shots = [];
   const shotContext = await browser.newContext({ viewport: { width: 1440, height: 960 }, reducedMotion: 'reduce', deviceScaleFactor: 1 });
   const shotPage = await shotContext.newPage();
-  shots.push(await screenshotState(shotPage, '01-hero-comercial.png', 0));
+  shots.push(await screenshotState(shotPage, '01-hero-contacto-directo.png', 0));
   shots.push(await screenshotState(shotPage, '02-extraccion-fuente-dato.png', .34, { scrollTo: '.workspace', click: '[data-source-link="equipo"]' }));
   shots.push(await screenshotState(shotPage, '03-reglas-configurables.png', .55, { scrollTo: '#ruleStory' }));
   shots.push(await screenshotState(shotPage, '04-excepcion-humana.png', .68, { scrollTo: '#exceptionReview' }));
-  shots.push(await screenshotState(shotPage, '05-validacion-y-cta-contextual.png', .74, { decision: 'confirm', scrollTo: '#momentCta' }));
+  shots.push(await screenshotState(shotPage, '05-validacion-y-explorar-piloto.png', .74, { decision: 'confirm', scrollTo: '#momentCta' }));
   shots.push(await screenshotState(shotPage, '06-trazabilidad-y-salida.png', .82, { decision: 'correct', scrollTo: '#integrationPanel' }));
-  shots.push(await screenshotState(shotPage, '07-cierre-comercial.png', 1, { decision: 'confirm', scrollTo: '#commercialClose' }));
+  shots.push(await screenshotState(shotPage, '07-cierre-contacto-sin-friccion.png', 1, { decision: 'confirm', scrollTo: '#commercialClose' }));
   await shotContext.close();
 
   const mobileContext = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce', deviceScaleFactor: 1 });
   const mobilePage = await mobileContext.newPage();
-  shots.push(await screenshotState(mobilePage, '08-mobile-hero.png', 0));
+  shots.push(await screenshotState(mobilePage, '08-mobile-hero-contacto.png', 0));
   shots.push(await screenshotState(mobilePage, '09-mobile-decision.png', .68, { scrollTo: '#exceptionReview' }));
+  shots.push(await screenshotState(mobilePage, '10-mobile-cierre-contacto.png', 1, { decision: 'confirm', scrollTo: '#commercialClose' }));
   await mobileContext.close();
 
   const presentationShotContext = await browser.newContext({ viewport: { width: 1920, height: 1080 }, reducedMotion: 'reduce', deviceScaleFactor: 1 });
   const presentationShotPage = await presentationShotContext.newPage();
-  shots.push(await screenshotState(presentationShotPage, '10-presentation.png', .55, { url: `${demoUrl}?mode=presentation`, scrollTo: '#technologyExperience' }));
+  shots.push(await screenshotState(presentationShotPage, '11-presentation.png', .55, { url: `${demoUrl}?mode=presentation`, scrollTo: '#technologyExperience' }));
   await presentationShotContext.close();
 
   const contactContext = await browser.newContext({ viewport: { width: 1900, height: 1800 }, reducedMotion: 'reduce' });
   const contactPage = await contactContext.newPage();
   const images = await Promise.all(shots.map(async (shot) => ({ name: path.basename(shot), data: (await readFile(shot)).toString('base64') })));
-  await contactPage.setContent(`<!doctype html><html><head><style>*{box-sizing:border-box}body{margin:0;padding:48px;background:#081d16;color:#fbf7f1;font:18px Arial}h1{margin:0 0 28px;font-size:34px}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:24px}.item{padding:14px;background:#112f27;border:1px solid #36564c}.item img{width:100%;height:340px;display:block;object-fit:cover;object-position:top}.item b{display:block;padding:12px 4px 2px;color:#f0a27c;font-size:15px}</style></head><body><h1>VITAIROS Industrial AI · Hito 6 Pavo Real</h1><div class="grid">${images.map((image) => `<div class="item"><img src="data:image/png;base64,${image.data}"><b>${image.name}</b></div>`).join('')}</div></body></html>`, { waitUntil: 'load' });
+  await contactPage.setContent(`<!doctype html><html><head><style>*{box-sizing:border-box}body{margin:0;padding:48px;background:#081d16;color:#fbf7f1;font:18px Arial}h1{margin:0 0 28px;font-size:34px}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:24px}.item{padding:14px;background:#112f27;border:1px solid #36564c}.item img{width:100%;height:340px;display:block;object-fit:cover;object-position:top}.item b{display:block;padding:12px 4px 2px;color:#f0a27c;font-size:15px}</style></head><body><h1>VITAIROS Industrial AI · Hito 6.1 Preproducción</h1><div class="grid">${images.map((image) => `<div class="item"><img src="data:image/png;base64,${image.data}"><b>${image.name}</b></div>`).join('')}</div></body></html>`, { waitUntil: 'load' });
   await contactPage.screenshot({ path: path.join(screenshotDir, 'contact-sheet.png'), fullPage: true, animations: 'disabled' });
   await contactContext.close();
 } finally {
@@ -308,7 +372,7 @@ try {
   await new Promise((resolve) => server.close(resolve));
 }
 
-const report = { ok: failures.length === 0, generatedAt: new Date().toISOString(), failures, results, screenshotDir };
+const report = { ok: failures.length === 0, generatedAt: new Date().toISOString(), failures, commercialAudit, results, screenshotDir };
 await writeFile(path.join(screenshotDir, 'qa-results.json'), `${JSON.stringify(report, null, 2)}\n`, 'utf8');
 console.log(JSON.stringify(report, null, 2));
 if (failures.length) process.exitCode = 1;
