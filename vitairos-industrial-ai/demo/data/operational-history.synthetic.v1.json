@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0.0",
+  "dataset_id": "vitairos-industrial-ai-hito5-synthetic-history",
+  "dataset_version": "2026-11-15.1",
+  "classification": "synthetic_controlled_demo",
+  "source": "VITAIROS_Industrial_AI_MVP_BIG13_HITO5/scripts/prepare_hito5_video_demo.py",
+  "generated_for": "historical_operational_dashboard",
+  "records": [
+    { "report_id": "SYN-HIST-001", "report_date": "2026-11-10", "shift": "DIA", "equipment_id": "PERF-07", "drilled_meters": 118.5, "effective_hours": 6.2, "downtime_hours": 1.8, "drilling_count": 17, "data_state": "CONFIRMED" },
+    { "report_id": "SYN-HIST-002", "report_date": "2026-11-10", "shift": "NOCHE", "equipment_id": "PERF-08", "drilled_meters": 126, "effective_hours": 6.4, "downtime_hours": 1.6, "drilling_count": 18, "data_state": "CORRECTED_PENDING_CONFIRMATION" },
+    { "report_id": "SYN-HIST-003", "report_date": "2026-11-11", "shift": "DIA", "equipment_id": "PERF-09", "drilled_meters": 109.5, "effective_hours": 5.8, "downtime_hours": 2.2, "drilling_count": 16, "data_state": "EXTRACTED_PENDING_CONFIRMATION" },
+    { "report_id": "SYN-HIST-004", "report_date": "2026-11-11", "shift": "NOCHE", "equipment_id": "PERF-07", "drilled_meters": 134, "effective_hours": 6.9, "downtime_hours": 1.1, "drilling_count": 20, "data_state": "PENDING_REVIEW" },
+    { "report_id": "SYN-HIST-005", "report_date": "2026-11-12", "shift": "DIA", "equipment_id": "PERF-08", "drilled_meters": 121, "effective_hours": 6.1, "downtime_hours": 1.9, "drilling_count": 18, "data_state": "CONFIRMED" },
+    { "report_id": "SYN-HIST-006", "report_date": "2026-11-12", "shift": "NOCHE", "equipment_id": "PERF-09", "drilled_meters": 138.5, "effective_hours": 7, "downtime_hours": 1, "drilling_count": 21, "data_state": "CORRECTED_PENDING_CONFIRMATION" },
+    { "report_id": "SYN-HIST-007", "report_date": "2026-11-13", "shift": "DIA", "equipment_id": "PERF-07", "drilled_meters": 129, "effective_hours": 6.6, "downtime_hours": 1.4, "drilling_count": 19, "data_state": "EXTRACTED_PENDING_CONFIRMATION" },
+    { "report_id": "SYN-HIST-008", "report_date": "2026-11-13", "shift": "NOCHE", "equipment_id": "PERF-08", "drilled_meters": 116.5, "effective_hours": 5.9, "downtime_hours": 2.1, "drilling_count": 17, "data_state": "PENDING_REVIEW" },
+    { "report_id": "SYN-HIST-009", "report_date": "2026-11-14", "shift": "DIA", "equipment_id": "PERF-09", "drilled_meters": 142, "effective_hours": 7.2, "downtime_hours": 0.8, "drilling_count": 22, "data_state": "CONFIRMED" },
+    { "report_id": "SYN-HIST-010", "report_date": "2026-11-14", "shift": "NOCHE", "equipment_id": "PERF-07", "drilled_meters": 131.5, "effective_hours": 6.7, "downtime_hours": 1.3, "drilling_count": 20, "data_state": "CORRECTED_PENDING_CONFIRMATION" },
+    { "report_id": "SYN-HIST-011", "report_date": "2026-11-15", "shift": "DIA", "equipment_id": "PERF-08", "drilled_meters": 125.5, "effective_hours": 6.5, "downtime_hours": 1.5, "drilling_count": 18, "data_state": "EXTRACTED_PENDING_CONFIRMATION" },
+    { "report_id": "SYN-HIST-012", "report_date": "2026-11-15", "shift": "NOCHE", "equipment_id": "PERF-09", "drilled_meters": 145, "effective_hours": 7.3, "downtime_hours": 0.7, "drilling_count": 23, "data_state": "PENDING_REVIEW" }
+  ]
+}

@@ -1,0 +1,146 @@
+{
+  "ok": true,
+  "generatedAt": "2026-12-01T17:10:50.674Z",
+  "failures": [],
+  "results": [
+    {
+      "viewport": "desktop-1920",
+      "title": "Inteligencia documental para minería | VITAIROS Industrial AI",
+      "robots": "noindex,follow",
+      "visibleH1": 1,
+      "overflow": 0,
+      "brokenImages": [],
+      "unnamedControls": 0,
+      "primaryHeight": 52,
+      "phase": "human",
+      "reviewVisible": true,
+      "openEvents": 1,
+      "logoSrc": "./assets/vitairos-industrial-ai-mark.svg",
+      "performance": {
+        "domNodes": 537,
+        "resources": 4,
+        "encodedBytes": 79766,
+        "loadDuration": 184
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "viewport": "desktop-1440",
+      "title": "Inteligencia documental para minería | VITAIROS Industrial AI",
+      "robots": "noindex,follow",
+      "visibleH1": 1,
+      "overflow": 0,
+      "brokenImages": [],
+      "unnamedControls": 0,
+      "primaryHeight": 52,
+      "phase": "human",
+      "reviewVisible": true,
+      "openEvents": 1,
+      "logoSrc": "./assets/vitairos-industrial-ai-mark.svg",
+      "performance": {
+        "domNodes": 537,
+        "resources": 4,
+        "encodedBytes": 79766,
+        "loadDuration": 119
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "viewport": "tablet-1024",
+      "title": "Inteligencia documental para minería | VITAIROS Industrial AI",
+      "robots": "noindex,follow",
+      "visibleH1": 1,
+      "overflow": 0,
+      "brokenImages": [],
+      "unnamedControls": 0,
+      "primaryHeight": 52,
+      "phase": "human",
+      "reviewVisible": true,
+      "openEvents": 1,
+      "logoSrc": "./assets/vitairos-industrial-ai-mark.svg",
+      "performance": {
+        "domNodes": 537,
+        "resources": 4,
+        "encodedBytes": 79766,
+        "loadDuration": 111
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "viewport": "tablet-768",
+      "title": "Inteligencia documental para minería | VITAIROS Industrial AI",
+      "robots": "noindex,follow",
+      "visibleH1": 1,
+      "overflow": 0,
+      "brokenImages": [],
+      "unnamedControls": 0,
+      "primaryHeight": 52,
+      "phase": "human",
+      "reviewVisible": true,
+      "openEvents": 1,
+      "logoSrc": "./assets/vitairos-industrial-ai-mark.svg",
+      "performance": {
+        "domNodes": 537,
+        "resources": 4,
+        "encodedBytes": 79766,
+        "loadDuration": 123
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "viewport": "mobile-390",
+      "title": "Inteligencia documental para minería | VITAIROS Industrial AI",
+      "robots": "noindex,follow",
+      "visibleH1": 1,
+      "overflow": 0,
+      "brokenImages": [],
+      "unnamedControls": 0,
+      "primaryHeight": 52,
+      "phase": "human",
+      "reviewVisible": true,
+      "openEvents": 1,
+      "logoSrc": "./assets/vitairos-industrial-ai-mark.svg",
+      "performance": {
+        "domNodes": 537,
+        "resources": 4,
+        "encodedBytes": 79766,
+        "loadDuration": 115
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "viewport": "mobile-320",
+      "title": "Inteligencia documental para minería | VITAIROS Industrial AI",
+      "robots": "noindex,follow",
+      "visibleH1": 1,
+      "overflow": 0,
+      "brokenImages": [],
+      "unnamedControls": 0,
+      "primaryHeight": 52,
+      "phase": "human",
+      "reviewVisible": true,
+      "openEvents": 1,
+      "logoSrc": "./assets/vitairos-industrial-ai-mark.svg",
+      "performance": {
+        "domNodes": 537,
+        "resources": 4,
+        "encodedBytes": 79766,
+        "loadDuration": 118
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    }
+  ],
+  "screenshotDir": "C:\\Dev\\pc-setup\\vitairos-spa-web\\artifacts\\hito-6-pavo-real"
+}
