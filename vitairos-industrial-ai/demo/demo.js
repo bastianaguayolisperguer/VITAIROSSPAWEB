@@ -99,11 +99,15 @@
     return { ready: 0, document: 0, extraction: 1, rules: 2, exception: 3, human: 4, traceability: 5, result: 6, complete: 6 }[phase];
   };
 
-  const scrollToTarget = (selector) => {
+  const scrollToTarget = (selector, { focus = false, updateHash = false } = {}) => {
     const node = document.querySelector(selector);
-    if (!node) return;
+    if (!node) return false;
     const offset = innerWidth <= 768 ? 12 : 86;
     scrollTo({ top: node.getBoundingClientRect().top + scrollY - offset, behavior: reducedMotion ? 'auto' : 'smooth' });
+    if (focus && reducedMotion) node.focus({ preventScroll: true });
+    else if (focus) setTimeout(() => node.focus({ preventScroll: true }), 320);
+    if (updateHash) history.pushState({ anchor: selector }, '', `${location.pathname}${location.search}${selector}`);
+    return true;
   };
 
   const scenarioEngine = {
@@ -114,7 +118,7 @@
       this.current = key;
       $('scenarioSelect').value = key;
       simulationEngine.reset({ keepScenario: true, announce: false });
-      UI.updateUrl();
+      if (options.update !== false) UI.updateUrl();
       UI.render();
       if (options.track !== false) track('industrial_demo_scenario', { scenario: key });
       if (options.announce !== false) toast(`Documento activo: ${this.data.title}`);
@@ -329,6 +333,283 @@
     }, null, 2);
   };
 
+  const dashboardStateLabels = Object.freeze({
+    CONFIRMED: 'Confirmado',
+    CORRECTED_PENDING_CONFIRMATION: 'Corregido · pendiente de confirmación',
+    EXTRACTED_PENDING_CONFIRMATION: 'Extraído · pendiente de confirmación',
+    PENDING_REVIEW: 'Pendiente de revisión'
+  });
+  const dashboardStateOrder = Object.freeze(Object.keys(dashboardStateLabels));
+  const numberFormat = (maximumFractionDigits = 1) => new Intl.NumberFormat('es-CL', { maximumFractionDigits, minimumFractionDigits: 0 });
+  const sumBy = (records, key) => records.reduce((total, record) => total + Number(record[key] || 0), 0);
+  const groupRecords = (records, key) => records.reduce((groups, record) => {
+    const value = record[key];
+    if (!groups.has(value)) groups.set(value, []);
+    groups.get(value).push(record);
+    return groups;
+  }, new Map());
+  const aggregateRecords = (records) => {
+    const reports = records.length;
+    const meters = sumBy(records, 'drilled_meters');
+    const effective = sumBy(records, 'effective_hours');
+    const downtime = sumBy(records, 'downtime_hours');
+    const drillings = sumBy(records, 'drilling_count');
+    return {
+      reports,
+      meters,
+      effective,
+      downtime,
+      drillings,
+      efficiency: effective ? meters / effective : 0,
+      stopRate: effective + downtime ? (downtime / (effective + downtime)) * 100 : 0,
+      averageMeters: reports ? meters / reports : 0,
+      averageDrillings: reports ? drillings / reports : 0
+    };
+  };
+  const svgNamespace = 'http://www.w3.org/2000/svg';
+  const addSvg = (parent, tag, attributes = {}, text = '') => {
+    const node = document.createElementNS(svgNamespace, tag);
+    Object.entries(attributes).forEach(([key, value]) => node.setAttribute(key, String(value)));
+    if (text) node.textContent = text;
+    parent.appendChild(node);
+    return node;
+  };
+  const createChart = (container, label, minimumHeight = 270) => {
+    container.replaceChildren();
+    const width = Math.max(320, Math.round(container.clientWidth || 720));
+    const height = Math.max(minimumHeight, width < 520 ? 290 : minimumHeight);
+    const svg = addSvg(container, 'svg', { viewBox: `0 0 ${width} ${height}`, role: 'img', 'aria-label': label, preserveAspectRatio: 'xMidYMid meet' });
+    addSvg(svg, 'title', {}, label);
+    return { svg, width, height };
+  };
+  const interactiveMark = (node, label) => {
+    node.dataset.chartMark = '';
+    node.setAttribute('tabindex', '0');
+    node.setAttribute('role', 'img');
+    node.setAttribute('aria-label', label);
+    addSvg(node, 'title', {}, label);
+  };
+
+  const dashboardEngine = {
+    records: [],
+    filtered: [],
+    metadata: null,
+    ready: null,
+
+    async init() {
+      const response = await fetch('./data/operational-history.synthetic.v1.json', { cache: 'no-store' });
+      if (!response.ok) throw new Error(`dashboard_dataset_${response.status}`);
+      const payload = await response.json();
+      if (!Array.isArray(payload.records) || payload.records.some((record) => !record.report_id || !record.report_date || !record.equipment_id || !dashboardStateLabels[record.data_state])) {
+        throw new Error('dashboard_dataset_invalid');
+      }
+      this.metadata = payload;
+      this.records = payload.records.map((record) => Object.freeze({ ...record }));
+      this.populateFilters();
+      this.applyFilters({ trackChange: false });
+      return { records: this.records.length, version: payload.dataset_version };
+    },
+
+    populateFilters() {
+      const addOptions = (select, values, labelFor = (value) => value) => {
+        values.forEach((value) => {
+          const option = document.createElement('option');
+          option.value = value;
+          option.textContent = labelFor(value);
+          select.appendChild(option);
+        });
+      };
+      addOptions($('filterEquipment'), [...new Set(this.records.map((record) => record.equipment_id))].sort());
+      addOptions($('filterShift'), [...new Set(this.records.map((record) => record.shift))].sort(), (value) => value === 'DIA' ? 'Día' : value === 'NOCHE' ? 'Noche' : value);
+      addOptions($('filterState'), dashboardStateOrder, (value) => dashboardStateLabels[value]);
+      const dates = this.records.map((record) => record.report_date).sort();
+      const minimum = dates[0];
+      const maximum = dates[dates.length - 1];
+      [$('filterDateFrom'), $('filterDateTo')].forEach((input) => {
+        input.min = minimum;
+        input.max = maximum;
+      });
+      $('filterDateFrom').value = minimum;
+      $('filterDateTo').value = maximum;
+    },
+
+    filters() {
+      return {
+        equipment: $('filterEquipment').value,
+        shift: $('filterShift').value,
+        state: $('filterState').value,
+        from: $('filterDateFrom').value,
+        to: $('filterDateTo').value
+      };
+    },
+
+    applyFilters({ trackChange = true } = {}) {
+      const filters = this.filters();
+      this.filtered = this.records.filter((record) => (
+        (!filters.equipment || record.equipment_id === filters.equipment)
+        && (!filters.shift || record.shift === filters.shift)
+        && (!filters.state || record.data_state === filters.state)
+        && (!filters.from || record.report_date >= filters.from)
+        && (!filters.to || record.report_date <= filters.to)
+      ));
+      this.render();
+      if (trackChange) track('industrial_demo_dashboard_filter', { ...filters, results: this.filtered.length });
+    },
+
+    reset() {
+      $('filterEquipment').value = '';
+      $('filterShift').value = '';
+      $('filterState').value = '';
+      const dates = this.records.map((record) => record.report_date).sort();
+      $('filterDateFrom').value = dates[0] || '';
+      $('filterDateTo').value = dates[dates.length - 1] || '';
+      this.applyFilters();
+      toast('Filtros operacionales restablecidos.');
+    },
+
+    render() {
+      const empty = this.filtered.length === 0;
+      $('dashboardContent').hidden = empty;
+      $('dashboardEmpty').hidden = !empty;
+      $('dashboardStatus').textContent = empty
+        ? '0 reportes coinciden con los filtros seleccionados.'
+        : `${this.filtered.length} de ${this.records.length} reportes sintéticos incluidos · dataset ${this.metadata.dataset_version}.`;
+      if (empty) return;
+      const totals = aggregateRecords(this.filtered);
+      const kpis = [
+        ['kpiMeters', totals.meters, 1],
+        ['kpiEffective', totals.effective, 1],
+        ['kpiDowntime', totals.downtime, 1],
+        ['kpiDrillings', totals.drillings, 0],
+        ['kpiReports', totals.reports, 0],
+        ['kpiEfficiency', totals.efficiency, 2],
+        ['kpiStopRate', totals.stopRate, 2],
+        ['kpiAverageMeters', totals.averageMeters, 2],
+        ['kpiAverageDrillings', totals.averageDrillings, 2]
+      ];
+      kpis.forEach(([id, value, precision]) => {
+        const node = $(id);
+        node.textContent = numberFormat(precision).format(value);
+        node.dataset.value = String(Math.round(value * 100) / 100);
+      });
+      this.renderDateChart();
+      this.renderEquipmentChart();
+      this.renderShiftChart();
+      this.renderQualityChart();
+      this.renderTable();
+    },
+
+    renderDateChart() {
+      const groups = [...groupRecords(this.filtered, 'report_date')].sort(([a], [b]) => a.localeCompare(b));
+      const points = groups.map(([date, records]) => ({ date, meters: sumBy(records, 'drilled_meters') }));
+      const total = points.reduce((sum, point) => sum + point.meters, 0);
+      $('trendSummary').textContent = `${points.length} fecha${points.length === 1 ? '' : 's'} · ${numberFormat(1).format(total)} m`;
+      const { svg, width, height } = createChart($('dateChart'), `Evolución por fecha: ${points.map((point) => `${point.date}, ${point.meters} metros`).join('; ')}`, 275);
+      const margin = { left: 48, right: 22, top: 24, bottom: 48 };
+      const innerWidth = width - margin.left - margin.right;
+      const innerHeight = height - margin.top - margin.bottom;
+      const maximum = Math.max(...points.map((point) => point.meters), 1);
+      for (let tick = 0; tick <= 4; tick += 1) {
+        const y = margin.top + innerHeight - (innerHeight * tick / 4);
+        addSvg(svg, 'line', { x1: margin.left, x2: width - margin.right, y1: y, y2: y, class: 'chart-gridline' });
+        addSvg(svg, 'text', { x: margin.left - 8, y: y + 4, 'text-anchor': 'end', class: 'chart-axis' }, numberFormat(0).format(maximum * tick / 4));
+      }
+      const coordinates = points.map((point, index) => ({
+        ...point,
+        x: margin.left + (points.length === 1 ? innerWidth / 2 : innerWidth * index / (points.length - 1)),
+        y: margin.top + innerHeight - (point.meters / maximum) * innerHeight
+      }));
+      if (coordinates.length > 1) {
+        const area = `M ${coordinates[0].x} ${margin.top + innerHeight} L ${coordinates.map((point) => `${point.x} ${point.y}`).join(' L ')} L ${coordinates[coordinates.length - 1].x} ${margin.top + innerHeight} Z`;
+        addSvg(svg, 'path', { d: area, fill: 'rgba(221,122,82,.12)', 'pointer-events': 'none' });
+        addSvg(svg, 'polyline', { points: coordinates.map((point) => `${point.x},${point.y}`).join(' '), fill: 'none', stroke: 'var(--copper)', 'stroke-width': 3, 'stroke-linejoin': 'round', 'stroke-linecap': 'round', 'pointer-events': 'none' });
+      }
+      coordinates.forEach((point) => {
+        const mark = addSvg(svg, 'circle', { cx: point.x, cy: point.y, r: 6, class: 'series-copper' });
+        interactiveMark(mark, `${point.date}: ${numberFormat(1).format(point.meters)} metros perforados`);
+        addSvg(svg, 'text', { x: point.x, y: height - 18, 'text-anchor': 'middle', class: 'chart-axis' }, point.date.slice(8, 10) + ' nov');
+        addSvg(svg, 'text', { x: point.x, y: point.y - 11, 'text-anchor': 'middle', class: 'chart-value' }, numberFormat(1).format(point.meters));
+      });
+      addSvg(svg, 'text', { x: 14, y: 16, class: 'chart-axis' }, 'metros');
+    },
+
+    renderEquipmentChart() {
+      const groups = [...groupRecords(this.filtered, 'equipment_id')].sort(([a], [b]) => a.localeCompare(b));
+      const data = groups.map(([equipment, records]) => ({ equipment, meters: sumBy(records, 'drilled_meters'), reports: records.length }));
+      const { svg, width, height } = createChart($('equipmentChart'), `Comparación por equipo: ${data.map((item) => `${item.equipment}, ${item.meters} metros`).join('; ')}`, 270);
+      const maximum = Math.max(...data.map((item) => item.meters), 1);
+      const left = 72;
+      const right = 48;
+      const lane = Math.min(64, (height - 48) / Math.max(data.length, 1));
+      data.forEach((item, index) => {
+        const y = 35 + index * lane;
+        const barWidth = (width - left - right) * item.meters / maximum;
+        addSvg(svg, 'text', { x: left - 10, y: y + 16, 'text-anchor': 'end', class: 'chart-label' }, item.equipment);
+        addSvg(svg, 'rect', { x: left, y, width: width - left - right, height: 24, fill: 'rgba(251,247,241,.06)', rx: 3, 'pointer-events': 'none' });
+        const bar = addSvg(svg, 'rect', { x: left, y, width: Math.max(barWidth, 2), height: 24, class: 'series-teal', rx: 3 });
+        interactiveMark(bar, `${item.equipment}: ${numberFormat(1).format(item.meters)} metros en ${item.reports} reportes`);
+        addSvg(svg, 'text', { x: Math.min(left + barWidth + 8, width - 42), y: y + 16, class: 'chart-value' }, numberFormat(1).format(item.meters));
+      });
+    },
+
+    renderShiftChart() {
+      const groups = [...groupRecords(this.filtered, 'shift')].sort(([a], [b]) => a.localeCompare(b));
+      const data = groups.map(([shift, records]) => ({ shift, meters: sumBy(records, 'drilled_meters'), effective: sumBy(records, 'effective_hours') }));
+      const { svg, width, height } = createChart($('shiftChart'), `Distribución por turno: ${data.map((item) => `${item.shift}, ${item.meters} metros y ${item.effective} horas efectivas`).join('; ')}`, 270);
+      const maximumMeters = Math.max(...data.map((item) => item.meters), 1);
+      const maximumEffective = Math.max(...data.map((item) => item.effective), 1);
+      const left = 96;
+      const right = 62;
+      const available = width - left - right;
+      data.forEach((item, index) => {
+        const y = 38 + index * 98;
+        addSvg(svg, 'text', { x: 12, y: y + 11, class: 'chart-label' }, item.shift === 'DIA' ? 'Día' : item.shift === 'NOCHE' ? 'Noche' : item.shift);
+        addSvg(svg, 'text', { x: left - 8, y: y + 11, 'text-anchor': 'end', class: 'chart-axis' }, 'Metros');
+        const meterBar = addSvg(svg, 'rect', { x: left, y, width: Math.max(2, available * item.meters / maximumMeters), height: 18, class: 'series-copper', rx: 3 });
+        interactiveMark(meterBar, `${item.shift}: ${numberFormat(1).format(item.meters)} metros`);
+        addSvg(svg, 'text', { x: width - right + 7, y: y + 13, class: 'chart-value' }, numberFormat(1).format(item.meters));
+        addSvg(svg, 'text', { x: left - 8, y: y + 41, 'text-anchor': 'end', class: 'chart-axis' }, 'Horas');
+        const hourBar = addSvg(svg, 'rect', { x: left, y: y + 30, width: Math.max(2, available * item.effective / maximumEffective), height: 18, class: 'series-gold', rx: 3 });
+        interactiveMark(hourBar, `${item.shift}: ${numberFormat(1).format(item.effective)} horas efectivas`);
+        addSvg(svg, 'text', { x: width - right + 7, y: y + 43, class: 'chart-value' }, numberFormat(1).format(item.effective));
+      });
+    },
+
+    renderQualityChart() {
+      const counts = dashboardStateOrder.map((state) => ({ state, label: dashboardStateLabels[state], count: this.filtered.filter((record) => record.data_state === state).length }));
+      const container = $('qualityChart');
+      const { svg, width } = createChart(container, `Calidad documental: ${counts.map((item) => `${item.label}, ${item.count}`).join('; ')}`, 270);
+      const total = Math.max(this.filtered.length, 1);
+      const colors = ['series-teal', 'series-copper', 'series-gold', 'series-muted'];
+      let x = 18;
+      const available = width - 36;
+      counts.forEach((item, index) => {
+        const segmentWidth = available * item.count / total;
+        if (!segmentWidth) return;
+        const segment = addSvg(svg, 'rect', { x, y: 48, width: segmentWidth, height: 34, class: colors[index] });
+        interactiveMark(segment, `${item.label}: ${item.count} reportes`);
+        if (segmentWidth > 30) addSvg(svg, 'text', { x: x + segmentWidth / 2, y: 70, 'text-anchor': 'middle', class: 'chart-value' }, String(item.count));
+        x += segmentWidth;
+      });
+      addSvg(svg, 'text', { x: 18, y: 28, class: 'chart-label' }, `${this.filtered.length} reportes · un único estado por documento`);
+      counts.forEach((item, index) => {
+        const itemX = 20;
+        const itemY = 118 + index * 34;
+        addSvg(svg, 'rect', { x: itemX, y: itemY - 11, width: 10, height: 10, class: colors[index], rx: 2 });
+        addSvg(svg, 'text', { x: itemX + 16, y: itemY - 2, class: 'chart-axis' }, `${item.label}: ${item.count}`);
+      });
+    },
+
+    renderTable() {
+      $('recordsCount').textContent = `${this.filtered.length} reportes`;
+      $('dashboardRows').innerHTML = this.filtered
+        .slice()
+        .sort((a, b) => a.report_date.localeCompare(b.report_date) || a.report_id.localeCompare(b.report_id))
+        .map((record) => `<tr><td>${record.report_id}</td><td>${record.report_date}</td><td>${record.equipment_id}</td><td>${record.shift === 'DIA' ? 'Día' : 'Noche'}</td><td>${numberFormat(1).format(record.drilled_meters)} m</td><td>${numberFormat(1).format(record.effective_hours)} h</td><td><span class="state-label ${record.data_state === 'CONFIRMED' ? '' : 'state-label--pending'}">${dashboardStateLabels[record.data_state]}</span></td></tr>`)
+        .join('');
+    }
+  };
+
   const UI = {
     currentView: ['flow', 'exceptions', 'history'].includes(params.get('view')) ? params.get('view') : 'flow',
     format: 'json',
@@ -538,7 +819,7 @@
       track('industrial_demo_source_highlight', { field: sourceKey, scenario: scenarioEngine.current });
     },
 
-    setView(view, { update = true } = {}) {
+    setView(view, { update = true, scroll = true, focus = true, replace = false } = {}) {
       if (!['flow', 'exceptions', 'history'].includes(view)) return;
       this.currentView = view;
       document.body.dataset.view = view;
@@ -547,22 +828,35 @@
         panel.hidden = !active;
         panel.classList.toggle('is-active', active);
       });
-      $$('[data-view]').forEach((button) => {
+      $$('.topbar nav [data-view]').forEach((button) => {
         const active = button.dataset.view === view;
         button.classList.toggle('is-active', active);
         button.setAttribute('aria-pressed', String(active));
       });
-      if (update) this.updateUrl();
+      if (update) this.updateUrl({ replace });
+      if (!scroll) return;
+      if (view === 'flow') {
+        setTimeout(() => scrollToTarget('#technologyExperience', { focus }), reducedMotion ? 0 : 80);
+        return;
+      }
       scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
+      const focusHeading = () => {
+        const heading = $(view === 'exceptions' ? 'exceptionsTitle' : 'historyTitle');
+        heading.setAttribute('tabindex', '-1');
+        heading.focus({ preventScroll: true });
+      };
+      if (focus && reducedMotion) focusHeading();
+      else if (focus) setTimeout(focusHeading, 320);
     },
 
-    updateUrl() {
+    updateUrl({ replace = true } = {}) {
       const url = new URL(location.href);
       if (this.currentView === 'flow') url.searchParams.delete('view');
       else url.searchParams.set('view', this.currentView);
       if (scenarioEngine.current === 'shift-report') url.searchParams.delete('scenario');
       else url.searchParams.set('scenario', scenarioEngine.current);
-      history.replaceState({}, '', `${url.pathname}${url.search}`);
+      url.hash = '';
+      history[replace ? 'replaceState' : 'pushState']({ view: this.currentView, scenario: scenarioEngine.current }, '', `${url.pathname}${url.search}`);
     },
 
     resetIdle() {
@@ -582,15 +876,21 @@
   $('previousStage').addEventListener('click', () => simulationEngine.previousStage());
   $('nextStage').addEventListener('click', () => simulationEngine.nextStage());
   $('skipResult').addEventListener('click', () => simulationEngine.skipToResult());
-  $('exploreTechnology').addEventListener('click', () => {
+  $('exploreTechnology').addEventListener('click', (event) => {
+    event.preventDefault();
     if (simulationEngine.progress === 0) simulationEngine.goToStage(0, { scroll: false });
+    scrollToTarget('#technologyExperience', { focus: true, updateHash: true });
   });
 
   $$('[data-speed]').forEach((button) => button.addEventListener('click', () => simulationEngine.setSpeed(button.dataset.speed)));
   $$('[data-stage]').forEach((button) => button.addEventListener('click', () => simulationEngine.goToStage(stageDefinitions.findIndex((stage) => stage.key === button.dataset.stage))));
-  $$('[data-view]').forEach((button) => button.addEventListener('click', () => UI.setView(button.dataset.view)));
+  $$('.topbar nav [data-view]').forEach((button) => button.addEventListener('click', () => UI.setView(button.dataset.view)));
   $$('[data-return-flow]').forEach((button) => button.addEventListener('click', () => UI.setView('flow')));
   $$('[data-review]').forEach((button) => button.addEventListener('click', () => simulationEngine.review(button.dataset.review)));
+  $('viewOperationalIntelligence').addEventListener('click', (event) => {
+    event.preventDefault();
+    scrollToTarget('#operationalIntelligence', { focus: true, updateHash: true });
+  });
   $$('[data-audience]').forEach((button) => button.addEventListener('click', () => {
     $$('[data-audience]').forEach((node) => {
       const active = node === button;
@@ -674,7 +974,27 @@
   });
   $('replayDemo').addEventListener('click', () => {
     simulationEngine.start({ automatic: true, fromStart: true });
-    scrollToTarget('#technologyExperience');
+    scrollToTarget('#technologyExperience', { focus: true, updateHash: true });
+  });
+
+  ['filterEquipment', 'filterShift', 'filterState'].forEach((id) => $(id).addEventListener('change', () => dashboardEngine.applyFilters()));
+  ['filterDateFrom', 'filterDateTo'].forEach((id) => $(id).addEventListener('input', () => dashboardEngine.applyFilters()));
+  $('resetDashboardFilters').addEventListener('click', () => dashboardEngine.reset());
+  let dashboardResizeTimer = 0;
+  addEventListener('resize', () => {
+    clearTimeout(dashboardResizeTimer);
+    dashboardResizeTimer = setTimeout(() => {
+      if (dashboardEngine.filtered.length) dashboardEngine.render();
+    }, 120);
+  }, { passive: true });
+  addEventListener('popstate', () => {
+    const next = new URL(location.href);
+    const view = ['exceptions', 'history'].includes(next.searchParams.get('view')) ? next.searchParams.get('view') : 'flow';
+    const scenario = demoData.scenarios[next.searchParams.get('scenario')] ? next.searchParams.get('scenario') : 'shift-report';
+    if (scenario !== scenarioEngine.current) scenarioEngine.select(scenario, { track: false, announce: false, update: false });
+    UI.setView(view, { update: false, scroll: true, focus: true });
+    if (next.hash === '#operationalIntelligence') setTimeout(() => scrollToTarget('#operationalIntelligence', { focus: true }), 0);
+    if (next.hash === '#technologyExperience') setTimeout(() => scrollToTarget('#technologyExperience', { focus: true }), 0);
   });
 
   $$('[data-track]').forEach((node) => node.addEventListener('click', () => track(node.dataset.track, {
@@ -685,11 +1005,18 @@
 
   document.body.classList.toggle('is-presentation', UI.presentation);
   $('scenarioSelect').value = scenarioEngine.current;
-  UI.setView(UI.currentView, { update: false });
+  UI.setView(UI.currentView, { update: false, scroll: false, focus: false });
   UI.render();
+  dashboardEngine.ready = dashboardEngine.init().catch((error) => {
+    $('dashboardStatus').textContent = 'No fue posible cargar el histórico sintético local.';
+    $('dashboardEmpty').hidden = false;
+    $('dashboardEmpty').querySelector('strong').textContent = 'Dashboard temporalmente no disponible.';
+    console.error(error);
+    return null;
+  });
   UI.resetIdle();
   if (params.get('attract') === '1') $('attractMode').hidden = false;
-  track('industrial_demo_open', { view: UI.currentView, scenario: scenarioEngine.current, presentation: UI.presentation, version: 3 });
+  track('industrial_demo_open', { view: UI.currentView, scenario: scenarioEngine.current, presentation: UI.presentation, version: 4 });
   if (UI.presentation) {
     track('industrial_demo_presentation', { scenario: scenarioEngine.current });
     setTimeout(() => simulationEngine.start({ automatic: true, fromStart: true }), reducedMotion ? 50 : 900);
@@ -699,6 +1026,7 @@
     demoData,
     scenarioEngine,
     simulationEngine,
+    dashboardEngine,
     UI,
     setProgress: (progress, options) => simulationEngine.setProgress(progress, options),
     startAutomatic: () => simulationEngine.start({ automatic: true, fromStart: true }),

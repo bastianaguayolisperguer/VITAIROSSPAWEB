@@ -10,10 +10,11 @@ const port = Number(process.env.INDUSTRIAL_DEMO_QA_PORT || 4186);
 const baseUrl = `http://127.0.0.1:${port}`;
 const demoUrl = `${baseUrl}/vitairos-industrial-ai/demo/`;
 const edgePath = 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe';
-const screenshotDir = path.join(repoRoot, 'artifacts', 'hito-6-1-preproduction');
+const screenshotDir = path.join(repoRoot, 'artifacts', 'hito-6-2-dashboard-navigation');
 const failures = [];
 const results = [];
 const commercialAudit = {};
+const dashboardAudit = {};
 let browser;
 
 const check = (condition, message) => {
@@ -24,6 +25,7 @@ const mime = {
   '.html': 'text/html; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
   '.png': 'image/png',
   '.ico': 'image/x-icon',
   '.webp': 'image/webp',
@@ -70,7 +72,11 @@ const screenshotState = async (page, name, progress, options = {}) => {
       { value: progress, decision: options.decision, humanSimulated: options.humanSimulated }
     );
   }
+  await page.evaluate(() => window.__industrialDemo.dashboardEngine.ready);
   if (options.view) await page.evaluate((view) => window.__industrialDemo.UI.setView(view), options.view);
+  if (options.filters) {
+    for (const [selector, value] of Object.entries(options.filters)) await page.selectOption(selector, value);
+  }
   if (options.scrollTo) {
     await page.evaluate((selector) => {
       const node = document.querySelector(selector);
@@ -85,7 +91,7 @@ const screenshotState = async (page, name, progress, options = {}) => {
 };
 
 try {
-  const [html, script, readme, landing, css, logo, corporateHome, homepageScript] = await Promise.all([
+  const [html, script, readme, landing, css, logo, corporateHome, homepageScript, datasetText] = await Promise.all([
     readFile(path.join(repoRoot, 'vitairos-industrial-ai', 'demo', 'index.html'), 'utf8'),
     readFile(path.join(repoRoot, 'vitairos-industrial-ai', 'demo', 'demo.js'), 'utf8'),
     readFile(path.join(repoRoot, 'vitairos-industrial-ai', 'demo', 'README.md'), 'utf8'),
@@ -93,8 +99,11 @@ try {
     readFile(path.join(repoRoot, 'vitairos-industrial-ai', 'demo', 'demo.css'), 'utf8'),
     readFile(path.join(repoRoot, 'vitairos-industrial-ai', 'demo', 'assets', 'vitairos-industrial-ai-mark.svg'), 'utf8'),
     readFile(path.join(repoRoot, 'index.html'), 'utf8'),
-    readFile(path.join(repoRoot, 'assets', 'homepage.js'), 'utf8')
+    readFile(path.join(repoRoot, 'assets', 'homepage.js'), 'utf8'),
+    readFile(path.join(repoRoot, 'vitairos-industrial-ai', 'demo', 'data', 'operational-history.synthetic.v1.json'), 'utf8')
   ]);
+  const dataset = JSON.parse(datasetText);
+  const datasetSum = (key) => dataset.records.reduce((total, record) => total + Number(record[key] || 0), 0);
 
   check(/name="robots" content="noindex,follow"/.test(html), 'Falta noindex,follow.');
   check(/Cada reporte contiene información/.test(html) && /Convirtámosla en decisiones/.test(html), 'El hero comercial definitivo no está presente.');
@@ -107,6 +116,14 @@ try {
   check(/duration: 26000/.test(script), 'La simulación no fue reducida a 26 segundos.');
   check(/industrial_demo_stage_navigate/.test(script) && /industrial_demo_conversion_view/.test(script), 'Faltan eventos semánticos del Hito 6.');
   check(/data-source-link/.test(html) && /highlightSource/.test(script), 'Falta relación interactiva entre fuente y campo.');
+  check(/id="operationalIntelligence"/.test(html) && /dashboardEngine/.test(script), 'Falta la capa de inteligencia operacional.');
+  check((html.match(/class="chart" id=/g) || []).length === 4, 'No existen los cuatro gráficos operacionales requeridos.');
+  check((html.match(/class="kpi(?: kpi--primary)?"/g) || []).length === 9, 'No existen los nueve KPI requeridos.');
+  check(!/data-document=/.test(html), 'Persisten documentos decorativos expuestos como controles sin acción.');
+  check(dataset.records.length === 12, 'El dataset histórico no contiene 12 reportes.');
+  check(datasetSum('drilled_meters') === 1537 && Math.abs(datasetSum('effective_hours') - 78.6) < 1e-9 && Math.abs(datasetSum('downtime_hours') - 17.4) < 1e-9 && datasetSum('drilling_count') === 229, 'El dataset no reproduce los agregados autorizados del Hito 5.');
+  check(new Set(dataset.records.map((record) => record.report_id)).size === 12, 'El dataset histórico contiene identificadores duplicados.');
+  check(dataset.records.every((record) => ['CONFIRMED', 'CORRECTED_PENDING_CONFIRMATION', 'EXTRACTED_PENDING_CONFIRMATION', 'PENDING_REVIEW'].includes(record.data_state)), 'El dataset contiene estados documentales no autorizados.');
   check(/Confirmar y corregir habilitan/.test(readme), 'README no documenta la consecuencia de la decisión.');
   check(/href="\.\/demo\/" data-analytics="industrial_demo_cta"/.test(landing), 'La landing perdió el CTA a la demo.');
   check(/prefers-reduced-motion/.test(css), 'Falta reduced motion.');
@@ -119,7 +136,7 @@ try {
     return Boolean(url.searchParams.get('subject') && url.searchParams.get('body'));
   }), 'Existe un mailto sin asunto o mensaje predefinido.');
   check((html.match(/>Solicitar demostración técnica<\/a>/g) || []).length >= 3, 'El CTA principal no es inequívoco.');
-  check((html.match(/>Explorar un piloto<\/a>/g) || []).length >= 2, 'El CTA secundario no es consistente.');
+  check((html.match(/>Explorar un piloto<\/a>/g) || []).length >= 1, 'El CTA secundario no está disponible en el cierre.');
   check((html.match(/data-copy-email/g) || []).length === 2 && (html.match(/>contacto@vitairos\.com<\/a>/g) || []).length === 2, 'Falta correo visible y copiable en hero o cierre.');
   check((html.match(/href="\/#diagnostico"/g) || []).length === 2, 'Falta acceso alternativo al formulario corporativo.');
   check(/<form[^>]+formsubmit\.co\/[a-f0-9]+[^>]+id="diagnosticForm"/i.test(corporateHome), 'El formulario corporativo real no está disponible.');
@@ -158,6 +175,7 @@ try {
     await page.addInitScript(() => { window.dataLayer = []; });
     const observed = observe(page);
     const response = await page.goto(demoUrl, { waitUntil: 'networkidle' });
+    await page.evaluate(() => window.__industrialDemo.dashboardEngine.ready);
     const performance = await page.evaluate(() => ({
       domNodes: document.querySelectorAll('*').length,
       resources: performance.getEntriesByType('resource').length,
@@ -181,7 +199,16 @@ try {
       phase: document.body.dataset.phase,
       reviewVisible: Boolean(document.querySelector('#exceptionReview').getClientRects().length),
       openEvents: window.dataLayer.filter((item) => item.event === 'industrial_demo_open').length,
-      logoSrc: document.querySelector('.brand img')?.getAttribute('src')
+      logoSrc: document.querySelector('.brand img')?.getAttribute('src'),
+      dashboardCharts: document.querySelectorAll('.chart svg').length,
+      dashboardKpis: document.querySelectorAll('.kpi strong[data-value]').length,
+      dashboardRows: document.querySelectorAll('#dashboardRows tr').length,
+      deceptiveDocumentControls: document.querySelectorAll('[data-document]').length,
+      invalidAnchors: [...document.querySelectorAll('a')].filter((anchor) => {
+        const href = anchor.getAttribute('href');
+        if (!href || href === '#') return true;
+        return href.startsWith('#') && !document.querySelector(href);
+      }).map((anchor) => anchor.textContent.trim())
     }));
     check(response?.status() === 200, `${viewport.name}: HTTP ${response?.status()}.`);
     check(audit.title === 'Inteligencia documental para minería | VITAIROS Industrial AI', `${viewport.name}: title incorrecto.`);
@@ -197,6 +224,8 @@ try {
     check(audit.phase === 'human' && audit.reviewVisible, `${viewport.name}: revisión humana no visible.`);
     check(audit.openEvents === 1, `${viewport.name}: evento open inválido.`);
     check(audit.logoSrc?.includes('vitairos-industrial-ai-mark.svg'), `${viewport.name}: logo industrial incorrecto.`);
+    check(audit.dashboardCharts === 4 && audit.dashboardKpis === 9 && audit.dashboardRows === 12, `${viewport.name}: dashboard incompleto ${JSON.stringify(audit)}.`);
+    check(audit.deceptiveDocumentControls === 0 && audit.invalidAnchors.length === 0, `${viewport.name}: existen controles decorativos o enlaces sin destino ${JSON.stringify(audit.invalidAnchors)}.`);
     check(observed.consoleErrors.length === 0 && observed.pageErrors.length === 0 && observed.failedRequests.length === 0, `${viewport.name}: errores ${JSON.stringify(observed)}.`);
     results.push({ viewport: viewport.name, ...audit, performance, ...observed });
     await context.close();
@@ -207,10 +236,13 @@ try {
   await page.addInitScript(() => { window.dataLayer = []; });
   const observed = observe(page);
   await page.goto(`${demoUrl}?view=exceptions&scenario=inspection-record`, { waitUntil: 'networkidle' });
+  await page.evaluate(() => window.__industrialDemo.dashboardEngine.ready);
   check(await page.locator('#exceptionsView').isVisible(), 'Deep link exceptions no funciona.');
   check(await page.locator('#scenarioSelect').inputValue() === 'inspection-record', 'Deep link de escenario no funciona.');
   await page.locator('[data-return-flow]').first().click();
   check(await page.locator('#flowView').isVisible(), 'Volver al flujo no funciona.');
+  const returnDestination = await page.locator('#technologyExperience').evaluate((node) => ({ top: node.getBoundingClientRect().top, active: document.activeElement === node }));
+  check(Math.abs(returnDestination.top - 86) <= 3 && returnDestination.active, `Volver al flujo no retorna a la experiencia: ${JSON.stringify(returnDestination)}.`);
   await page.locator('[data-copy-email]').first().click();
   check((await page.evaluate(() => navigator.clipboard.readText())) === 'contacto@vitairos.com', 'Copiar correo no escribe la dirección corporativa.');
   check((await page.locator('[data-copy-email]').first().textContent()).trim() === 'Correo copiado', 'Copiar correo no confirma el resultado real.');
@@ -237,15 +269,64 @@ try {
   await page.evaluate(() => window.__industrialDemo.setProgress(.80, { decision: 'correct', running: false }));
   check(await page.locator('#integrationPanel').isVisible(), 'La corrección no habilita integración.');
   check(await page.locator('#momentCta').isVisible(), 'Falta CTA contextual tras validar.');
-  check((await page.locator('#momentCta .button').textContent()).trim() === 'Explorar un piloto', 'El CTA contextual no usa el texto secundario aprobado.');
+  check((await page.locator('#momentCta .button').textContent()).trim() === 'Ver cómo se utiliza esta información', 'El CTA de transición al dashboard no usa el texto aprobado.');
   check((await page.locator('#structuredOutput').textContent()).includes('REPORTE-024'), 'La salida no contiene el documento.');
   check((await page.locator('#structuredOutput').textContent()).includes('"version": 2'), 'La corrección no crea una nueva versión trazable.');
+
+  await page.locator('#viewOperationalIntelligence').click();
+  const dashboardDestination = await page.locator('#operationalIntelligence').evaluate((node) => ({ top: node.getBoundingClientRect().top, active: document.activeElement === node, hash: location.hash }));
+  check(Math.abs(dashboardDestination.top - 86) <= 3 && dashboardDestination.active && dashboardDestination.hash === '#operationalIntelligence', `El CTA no llega al dashboard: ${JSON.stringify(dashboardDestination)}.`);
+
+  const baselineDashboard = await page.evaluate(() => ({
+    reports: Number(document.querySelector('#kpiReports').dataset.value),
+    meters: Number(document.querySelector('#kpiMeters').dataset.value),
+    effective: Number(document.querySelector('#kpiEffective').dataset.value),
+    downtime: Number(document.querySelector('#kpiDowntime').dataset.value),
+    drillings: Number(document.querySelector('#kpiDrillings').dataset.value),
+    efficiency: Number(document.querySelector('#kpiEfficiency').dataset.value),
+    stopRate: Number(document.querySelector('#kpiStopRate').dataset.value),
+    rows: document.querySelectorAll('#dashboardRows tr').length,
+    charts: document.querySelectorAll('.chart svg').length
+  }));
+  check(JSON.stringify(baselineDashboard) === JSON.stringify({ reports: 12, meters: 1537, effective: 78.6, downtime: 17.4, drillings: 229, efficiency: 19.55, stopRate: 18.13, rows: 12, charts: 4 }), `Agregados base incorrectos: ${JSON.stringify(baselineDashboard)}.`);
+  Object.assign(dashboardAudit, { baseline: baselineDashboard, datasetVersion: dataset.dataset_version });
+
+  await page.selectOption('#filterEquipment', 'PERF-07');
+  const equipmentFilter = await page.evaluate(() => ({ reports: Number(document.querySelector('#kpiReports').dataset.value), meters: Number(document.querySelector('#kpiMeters').dataset.value), rows: document.querySelectorAll('#dashboardRows tr').length, equipmentLabels: document.querySelector('#equipmentChart').textContent }));
+  check(equipmentFilter.reports === 4 && equipmentFilter.meters === 513 && equipmentFilter.rows === 4 && equipmentFilter.equipmentLabels.includes('PERF-07'), `Filtro de equipo no es reactivo: ${JSON.stringify(equipmentFilter)}.`);
+  dashboardAudit.equipmentPERF07 = equipmentFilter;
+
+  await page.selectOption('#filterShift', 'DIA');
+  const combinedFilter = await page.evaluate(() => ({ reports: Number(document.querySelector('#kpiReports').dataset.value), rows: document.querySelectorAll('#dashboardRows tr').length }));
+  check(combinedFilter.reports === 2 && combinedFilter.rows === 2, `Filtros combinados equipo/turno incorrectos: ${JSON.stringify(combinedFilter)}.`);
+
+  await page.locator('#resetDashboardFilters').click();
+  check(await page.locator('#kpiReports').getAttribute('data-value') === '12', 'Restablecer filtros no recupera los 12 reportes.');
+  await page.selectOption('#filterState', 'CONFIRMED');
+  check(await page.locator('#kpiReports').getAttribute('data-value') === '3', 'Filtro de estado no actualiza los KPI.');
+  await page.locator('#resetDashboardFilters').click();
+  await page.fill('#filterDateFrom', '2026-11-15');
+  await page.selectOption('#filterEquipment', 'PERF-07');
+  check(await page.locator('#dashboardEmpty').isVisible(), 'La combinación sin datos no muestra el estado vacío.');
+  await page.locator('#resetDashboardFilters').click();
+
+  await page.locator('#filterEquipment').focus();
+  await page.keyboard.press('Tab');
+  check(await page.evaluate(() => document.activeElement?.id === 'filterShift'), 'El orden de teclado entre filtros no es consistente.');
+
+  await page.locator('[data-view="history"]').click();
+  check(await page.locator('#historyView').isVisible(), 'La navegación a trazabilidad no muestra la vista real.');
+  await page.goBack({ waitUntil: 'domcontentloaded' });
+  await page.waitForTimeout(100);
+  const historyReturn = await page.evaluate(() => ({ flow: !document.querySelector('#flowView').hidden, hash: location.hash, top: document.querySelector('#operationalIntelligence').getBoundingClientRect().top }));
+  check(historyReturn.flow && historyReturn.hash === '#operationalIntelligence' && Math.abs(historyReturn.top - 86) <= 3, `El historial del navegador no restaura el dashboard: ${JSON.stringify(historyReturn)}.`);
 
   await page.evaluate(() => window.__industrialDemo.goToStage(6));
   check(await page.locator('#commercialClose').isVisible(), 'El cierre comercial integrado no aparece.');
   check((await page.locator('#commercialClose a.button--primary').getAttribute('href')).startsWith('mailto:contacto@vitairos.com'), 'El CTA final no usa el canal corporativo.');
   check((await page.locator('#commercialClose a.button--primary').textContent()).trim() === 'Solicitar demostración técnica', 'El CTA final principal no es inequívoco.');
   check((await page.locator('#commercialClose .button--outline').textContent()).trim() === 'Explorar un piloto', 'El CTA final secundario no es consistente.');
+  check((await page.locator('#commercialTitle').textContent()).trim() === 'Ahora imagina esta visibilidad sobre los reportes de tu operación.', 'El cierre comercial no usa el título aprobado.');
   check((await page.locator('#commercialClose a[data-track="industrial_demo_form_fallback_click"]').getAttribute('href')) === '/#diagnostico', 'El fallback final no conduce al formulario corporativo.');
   const interactionEvents = await page.evaluate(() => window.dataLayer.map((item) => item.event));
   check(interactionEvents.includes('industrial_demo_decision') && interactionEvents.includes('industrial_demo_complete') && interactionEvents.includes('industrial_demo_conversion_view') && interactionEvents.includes('industrial_demo_contact_copy'), 'Faltan eventos del embudo en la interacción.');
@@ -344,27 +425,30 @@ try {
   shots.push(await screenshotState(shotPage, '02-extraccion-fuente-dato.png', .34, { scrollTo: '.workspace', click: '[data-source-link="equipo"]' }));
   shots.push(await screenshotState(shotPage, '03-reglas-configurables.png', .55, { scrollTo: '#ruleStory' }));
   shots.push(await screenshotState(shotPage, '04-excepcion-humana.png', .68, { scrollTo: '#exceptionReview' }));
-  shots.push(await screenshotState(shotPage, '05-validacion-y-explorar-piloto.png', .74, { decision: 'confirm', scrollTo: '#momentCta' }));
+  shots.push(await screenshotState(shotPage, '05-validacion-y-ver-indicadores.png', .74, { decision: 'confirm', scrollTo: '#momentCta' }));
   shots.push(await screenshotState(shotPage, '06-trazabilidad-y-salida.png', .82, { decision: 'correct', scrollTo: '#integrationPanel' }));
-  shots.push(await screenshotState(shotPage, '07-cierre-contacto-sin-friccion.png', 1, { decision: 'confirm', scrollTo: '#commercialClose' }));
+  shots.push(await screenshotState(shotPage, '07-dashboard-operacional.png', .82, { decision: 'confirm', scrollTo: '#operationalIntelligence .kpi-grid' }));
+  shots.push(await screenshotState(shotPage, '08-dashboard-filtrado-perf-07.png', .82, { decision: 'confirm', filters: { '#filterEquipment': 'PERF-07' }, scrollTo: '#operationalIntelligence .kpi-grid' }));
+  shots.push(await screenshotState(shotPage, '09-cierre-contacto-sin-friccion.png', 1, { decision: 'confirm', scrollTo: '#commercialClose' }));
   await shotContext.close();
 
   const mobileContext = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce', deviceScaleFactor: 1 });
   const mobilePage = await mobileContext.newPage();
-  shots.push(await screenshotState(mobilePage, '08-mobile-hero-contacto.png', 0));
-  shots.push(await screenshotState(mobilePage, '09-mobile-decision.png', .68, { scrollTo: '#exceptionReview' }));
-  shots.push(await screenshotState(mobilePage, '10-mobile-cierre-contacto.png', 1, { decision: 'confirm', scrollTo: '#commercialClose' }));
+  shots.push(await screenshotState(mobilePage, '10-mobile-hero-contacto.png', 0));
+  shots.push(await screenshotState(mobilePage, '11-mobile-decision.png', .68, { scrollTo: '#exceptionReview' }));
+  shots.push(await screenshotState(mobilePage, '12-mobile-dashboard.png', .82, { decision: 'confirm', scrollTo: '#operationalIntelligence .kpi-grid' }));
+  shots.push(await screenshotState(mobilePage, '13-mobile-cierre-contacto.png', 1, { decision: 'confirm', scrollTo: '#commercialClose' }));
   await mobileContext.close();
 
   const presentationShotContext = await browser.newContext({ viewport: { width: 1920, height: 1080 }, reducedMotion: 'reduce', deviceScaleFactor: 1 });
   const presentationShotPage = await presentationShotContext.newPage();
-  shots.push(await screenshotState(presentationShotPage, '11-presentation.png', .55, { url: `${demoUrl}?mode=presentation`, scrollTo: '#technologyExperience' }));
+  shots.push(await screenshotState(presentationShotPage, '14-presentation-dashboard.png', .82, { decision: 'confirm', url: `${demoUrl}?mode=presentation`, scrollTo: '#operationalIntelligence' }));
   await presentationShotContext.close();
 
   const contactContext = await browser.newContext({ viewport: { width: 1900, height: 1800 }, reducedMotion: 'reduce' });
   const contactPage = await contactContext.newPage();
   const images = await Promise.all(shots.map(async (shot) => ({ name: path.basename(shot), data: (await readFile(shot)).toString('base64') })));
-  await contactPage.setContent(`<!doctype html><html><head><style>*{box-sizing:border-box}body{margin:0;padding:48px;background:#081d16;color:#fbf7f1;font:18px Arial}h1{margin:0 0 28px;font-size:34px}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:24px}.item{padding:14px;background:#112f27;border:1px solid #36564c}.item img{width:100%;height:340px;display:block;object-fit:cover;object-position:top}.item b{display:block;padding:12px 4px 2px;color:#f0a27c;font-size:15px}</style></head><body><h1>VITAIROS Industrial AI · Hito 6.1 Preproducción</h1><div class="grid">${images.map((image) => `<div class="item"><img src="data:image/png;base64,${image.data}"><b>${image.name}</b></div>`).join('')}</div></body></html>`, { waitUntil: 'load' });
+  await contactPage.setContent(`<!doctype html><html><head><style>*{box-sizing:border-box}body{margin:0;padding:48px;background:#081d16;color:#fbf7f1;font:18px Arial}h1{margin:0 0 28px;font-size:34px}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:24px}.item{padding:14px;background:#112f27;border:1px solid #36564c}.item img{width:100%;height:340px;display:block;object-fit:cover;object-position:top}.item b{display:block;padding:12px 4px 2px;color:#f0a27c;font-size:15px}</style></head><body><h1>VITAIROS Industrial AI · Hito 6.2 Dashboard y navegación</h1><div class="grid">${images.map((image) => `<div class="item"><img src="data:image/png;base64,${image.data}"><b>${image.name}</b></div>`).join('')}</div></body></html>`, { waitUntil: 'load' });
   await contactPage.screenshot({ path: path.join(screenshotDir, 'contact-sheet.png'), fullPage: true, animations: 'disabled' });
   await contactContext.close();
 } finally {
@@ -372,7 +456,7 @@ try {
   await new Promise((resolve) => server.close(resolve));
 }
 
-const report = { ok: failures.length === 0, generatedAt: new Date().toISOString(), failures, commercialAudit, results, screenshotDir };
+const report = { ok: failures.length === 0, generatedAt: new Date().toISOString(), failures, commercialAudit, dashboardAudit, results, screenshotDir };
 await writeFile(path.join(screenshotDir, 'qa-results.json'), `${JSON.stringify(report, null, 2)}\n`, 'utf8');
 console.log(JSON.stringify(report, null, 2));
 if (failures.length) process.exitCode = 1;
