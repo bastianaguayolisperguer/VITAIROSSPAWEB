@@ -317,7 +317,7 @@ button { color: inherit; }
 
 .investor-footer { padding: 60px 0 26px; color: #dce6ec; background: #000a21; }
 .footer-main { display: flex; justify-content: space-between; gap: 50px; padding-bottom: 42px; }
-.footer-brand img { width: 210px; filter: brightness(0) invert(1); }
+.footer-brand img { width: 245px; height: auto; filter: none; }
 .footer-brand p { max-width: 380px; color: #9db0c0; }
 .footer-main nav { display: grid; grid-template-columns: repeat(2, minmax(140px, 1fr)); gap: 12px 34px; align-content: start; }
 .footer-main nav a { min-height: 44px; display: flex; align-items: center; color: #c3d0da; }
@@ -612,3 +612,51 @@ button { color: inherit; }
 .founder-profile figure{aspect-ratio:auto;max-width:100%;background:transparent}.founder-profile figure img{height:auto;aspect-ratio: .9;object-fit:cover;border-radius:18px}.founder-profile figcaption{padding:8px 2px 0;color:var(--ink-soft);font-size:.8rem}
 .capital-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:24px;padding:24px;border:1px solid rgba(255,255,255,.18);border-radius:20px;background:rgba(255,255,255,.05)}.capital-summary p,.capital-summary small{grid-column:1/-1;margin:0;color:#c5d4de}.capital-summary strong,.capital-summary span{display:block}.capital-summary strong{font-size:clamp(1.6rem,3.4vw,2.7rem);color:#80ebd0;line-height:1.05}.capital-summary span{font-size:.88rem;color:#fff}.capital-summary small{font-size:.78rem}
 @media(max-width:680px){.outreach-photo{grid-template-columns:1fr;gap:16px}.capital-summary{grid-template-columns:1fr}.capital-summary div{display:flex;align-items:baseline;gap:12px}.capital-summary strong{min-width:90px}.demo-access .button{width:100%}}
+
+/* Ajuste editorial localizado: identidad VITAIROS-M y conversión de inversión. */
+.investor-header { background: rgba(254,254,254,.98); }
+.hero--v2 { color: var(--ink); background: radial-gradient(circle at 8% 16%, rgba(0,201,142,.12), transparent 34%), radial-gradient(circle at 94% 82%, rgba(0,165,244,.14), transparent 40%), linear-gradient(125deg,var(--bg),var(--ice) 58%,var(--blue-soft)); }
+.hero--v2 .hero-grid { opacity: .18; }
+.hero--v2 .hero-copy h1 { color: var(--ink); font-size: clamp(3.35rem,5vw,5.8rem); }
+.hero--v2 .hero-copy h1 em { color: #007f9e; }
+.hero--v2 .hero-lead,.hero--v2 .hero-contact { color: var(--ink-soft); }
+.hero--v2 .eyebrow,.hero--v2 .hero-contact a { color: #007f9e; }
+.hero--v2 .hero-manifesto { color: var(--ink); }
+.hero--v2 .button--primary { color: #fff; background: var(--ink); box-shadow: 0 14px 34px rgba(0,14,46,.14); }
+.hero--v2 .button--secondary { color: var(--ink); background: transparent; border-color: #93b8c5; }
+.hero--v2 .scroll-cue { color: var(--ink-soft); }
+.hero--v2 .scroll-cue i { border-color: #93b8c5; }
+.investment-memo { background: var(--surface); border-color: var(--line-strong); box-shadow: var(--shadow); }
+.investment-memo__top i,.investment-memo__signals dt,.product-shot figcaption small { color: var(--ink-soft); }
+.evidence-categories article { min-height: 0; }
+.evidence-categories article > strong { margin-top: 20px; }
+.one-health-highlight { display: grid; grid-template-columns: minmax(0,1.5fr) minmax(0,.5fr); align-items: center; gap: 28px; margin-top: 24px; padding: clamp(24px,4vw,38px); border: 1px solid var(--line-strong); border-radius: 24px; background: linear-gradient(115deg,var(--mint-soft),var(--ice)); }
+.one-health-highlight span { color: #007f9e; font-size: .72rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.one-health-highlight h3 { margin: 10px 0; font-size: clamp(1.6rem,3vw,2.6rem); line-height: 1.06; letter-spacing: -.03em; }
+.one-health-highlight p { color: var(--ink-soft); margin: 0; }
+.one-health-status { padding-left: 20px; border-left: 1px solid #93b8c5; font-size: .85rem; }
+.ecosystem-premium { color: var(--ink); background: var(--ice); border: 1px solid var(--line); box-shadow: var(--shadow-soft); }
+.ecosystem-premium > div > span,.ecosystem-links a { color: #007f9e; }
+.ecosystem-premium p { color: var(--ink-soft); }
+.ecosystem-premium aside { background: transparent; padding: 0 0 0 24px; border-left: 1px solid var(--line-strong); border-radius: 0; }
+.outreach-photo img { max-height: 340px; }
+.market-context { display: grid; gap: 8px; margin-top: 25px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,.22); }
+.market-context strong { color: #80ebd0; font-size: 1.3rem; line-height: 1.2; }
+.market-context span,.market-context small { color: #c0d0dc; }
+.market-context small { font-size: .75rem; }
+.market .section-head h2 span,.opportunity .section-head h2 span { color: #80ebd0; background: none; -webkit-text-fill-color: currentColor; }
+.investor-footer { background: var(--bg); color: var(--ink); border-top: 1px solid var(--line); }
+.footer-brand p,.footer-bottom { color: var(--ink-soft); }
+.footer-main nav a { color: var(--ink); }
+.footer-main nav a:hover { color: #007f9e; text-decoration: underline; }
+.footer-bottom { border-top: 1px solid var(--line); }
+@media(max-width:980px){.one-health-highlight { grid-template-columns: 1fr; gap: 16px; }.one-health-status,.ecosystem-premium aside { padding: 16px 0 0; border-left: 0; border-top: 1px solid var(--line-strong); }}
+@media(max-width:720px){.hero--v2 .hero-copy h1 { font-size: clamp(2.7rem,12vw,4.2rem); }.footer-main { gap: 24px; padding-bottom: 25px; }.investor-footer { padding-top: 38px; }}
+
+/* Pieza promocional: conserva proporciones y permite ampliar en móvil. */
+.campaign-visual { margin: 0 0 clamp(32px, 5vw, 64px); }
+.campaign-visual a { display: block; border-radius: 24px; overflow: hidden; border: 1px solid var(--line); box-shadow: var(--shadow-soft); }
+.campaign-visual a:focus-visible { outline: 3px solid #007f9e; outline-offset: 4px; }
+.campaign-visual img { display: block; width: 100%; height: auto; }
+.campaign-visual figcaption { margin-top: 10px; font-size: .8rem; line-height: 1.5; color: var(--ink-soft); }
+@media (max-width: 680px) { .campaign-visual a { border-radius: 14px; } .campaign-visual { margin-bottom: 32px; } }
