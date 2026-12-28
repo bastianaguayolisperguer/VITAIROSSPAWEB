@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Bastián Lisperguer | Salud Digital, IA y VITAIROS</title>
-<meta name="description" content="Perfil de Bastián Lisperguer, fundador de VITAIROS, docente y profesional de salud digital, inteligencia artificial e ingeniería informática en Chile." />
+<meta name="description" content="Bastián Lisperguer, fundador de VITAIROS y docente de Duoc UC. Consultoría en salud digital, ingeniería de software e IA aplicada a salud, minería y agro." />
 <meta name="author" content="Bastián Lisperguer" />
 <meta name="theme-color" content="#0a1713" />
 <meta property="og:title" content="Bastián Lisperguer | Salud Digital, IA y VITAIROS" />
@@ -32,7 +32,7 @@
   "@id": "https://www.vitairos.com/bastian-lisperguer/#profilepage",
   "url": "https://www.vitairos.com/bastian-lisperguer/",
   "name": "Perfil profesional de Bastián Felipe Lisperguer Aguayo",
-  "dateModified": "2026-07-13",
+  "dateModified": "2026-12-27",
   "mainEntity": {
     "@type": "Person",
     "@id": "https://www.vitairos.com/bastian-lisperguer/#person",
@@ -40,7 +40,7 @@
     "alternateName": "Bastián Lisperguer",
     "url": "https://www.vitairos.com/bastian-lisperguer/",
     "image": "https://www.vitairos.com/bastian-lisperguer/assets/images/bastian-lisperguer.jpg",
-    "jobTitle": ["Fundador y CEO de VITAIROS", "Docente", "Informático Biomédico"],
+    "jobTitle": ["Fundador y CEO de VITAIROS", "Docente", "Ingeniero en Computación e Informática", "Tecnólogo en Informática Biomédica"],
     "description": "Fundador de VITAIROS, docente y profesional vinculado a salud digital, informática biomédica, inteligencia artificial aplicada, transformación tecnológica e inclusión digital.",
     "worksFor": [
       {"@type":"Organization","@id":"https://www.vitairos.com/#organization","name":"VITAIROS SpA","url":"https://www.vitairos.com"},
@@ -919,6 +919,14 @@ footer{
 @media (prefers-reduced-motion:reduce){.bl-intro{display:none}}
 
 </style>
+<link rel="stylesheet" href="assets/perfil.css?v=20261227">
+<script>
+try {
+  if (sessionStorage.getItem('bl.introSeen') || location.hash) document.documentElement.classList.add('bl-skip');
+  sessionStorage.setItem('bl.introSeen','1');
+} catch (error) { if (location.hash) document.documentElement.classList.add('bl-skip'); }
+</script>
+<noscript><style>.reveal{opacity:1;transform:none}.bl-intro,.nav-toggle{display:none}#newsArchive,#articlesPanel{display:block!important}.archive-action,.news-switch{display:none!important}</style></noscript>
 </head>
 <body>
 
@@ -931,7 +939,7 @@ footer{
   </div>
 </div>
 
-<nav class="nav" id="siteNav">
+<nav class="nav" id="siteNav" aria-label="Navegación principal">
   <div class="container">
     <a href="https://www.vitairos.com" class="brand" target="_blank" rel="noopener">
       <span class="brand-mark brand-mark--bl" aria-hidden="true">
@@ -939,13 +947,15 @@ footer{
       </span>
       <span class="brand-text">VITAIROS<small>Bastián Lisperguer</small></span>
     </a>
-    <button class="nav-toggle" id="navToggle" aria-label="Abrir menú" aria-expanded="false">
+    <button class="nav-toggle" id="navToggle" type="button" aria-controls="navLinks" aria-label="Abrir menú" aria-expanded="false">
       <span></span><span></span><span></span>
     </button>
+    <div class="bl-shade" hidden aria-hidden="true"></div>
     <div class="nav-links" id="navLinks">
       <a href="#perfil">Perfil</a>
       <a href="#vitairos">VITAIROS</a>
       <a href="#innovacion">Innovación</a>
+      <a href="#noticias">Noticias</a>
       <a href="#docencia">Docencia</a>
       <a href="#impacto">Impacto social</a>
       <a href="#personal">Personal</a>
@@ -954,14 +964,14 @@ footer{
   </div>
 </nav>
 
-<header class="hero" id="top">
+<header class="hero" id="top" tabindex="-1">
   <div class="container hero-grid">
     <div>
       <span class="eyebrow">Fundador &amp; CEO — VITAIROS SpA</span>
       <h1>Bastián Felipe Lisperguer Aguayo</h1>
       <p class="role">IA aplicada, salud digital e ingeniería digital</p>
-      <p class="lede">Informático Biomédico, Licenciado en Ingeniería Informática y estudiante de Magíster en Inteligencia Artificial. Fundador y CEO de VITAIROS SpA, con experiencia en implementación de sistemas de información en salud en Chile y Argentina, interoperabilidad, docencia y transformación digital aplicada.</p>
-      <p class="lede">Su trabajo conecta empresa, salud digital, formación e inclusión digital, con foco en construir soluciones útiles antes que vender complejidad.</p>
+      <p class="lede">Fundador y CEO de VITAIROS SpA. Ingeniero en Computación e Informática por la Universidad Andrés Bello, con distinción Cum Laude, y Tecnólogo en Informática Biomédica por Duoc UC.</p>
+      <p class="lede">Desde la experiencia hospitalaria en Chile y Argentina, lidera proyectos de software e inteligencia artificial para la salud, la minería y el agro. Integra la Mesa Técnica del Centro Nacional Talasa y es docente de Duoc UC.</p>
       <div class="hero-ctas">
         <a href="https://cl.linkedin.com/in/bastianlisperguer" class="btn btn-primary" target="_blank" rel="noopener">Conectar en LinkedIn</a>
         <a href="https://www.vitairos.com" class="btn btn-outline" target="_blank" rel="noopener">Conocer VITAIROS</a>
@@ -970,10 +980,10 @@ footer{
         <span class="label">Formación aplicada</span>
         <div class="tag-row">
           <span class="tag">DUOC UC · Informática Biomédica</span>
-          <span class="tag">UNAB + UPC · Lic. Ingeniería Informática</span>
+          <span class="tag">UNAB · Ingeniería · Cum Laude</span>
           <span class="tag">MINSAL · SIDRA SSVSA</span>
           <span class="tag">Harvard Business Publishing · Teaching with Purpose</span>
-          <span class="tag">Magíster IA · UNIR (en curso)</span>
+          <span class="tag">Máster en IA · UNIR · Etapa final</span>
         </div>
       </div>
     </div>
@@ -1017,17 +1027,17 @@ footer{
       <div class="text-col reveal">
         <h2>Un perfil construido entre la salud, la ingeniería y la IA</h2>
         <p>Bastián Lisperguer es fundador y CEO de VITAIROS SpA, empresa de ingeniería digital enfocada en software a medida, inteligencia artificial aplicada, automatización de procesos, integración de sistemas y productos digitales.</p>
-        <p>Su trayectoria combina salud digital, informática biomédica, desarrollo tecnológico, docencia e inteligencia artificial aplicada. Ha participado en implementación y soporte de sistemas de información en salud, levantamiento de requerimientos, continuidad operativa, interoperabilidad y coordinación de equipos técnicos en Chile y Argentina.</p>
-        <p>Su enfoque se basa en una idea central: la tecnología no debe implementarse por moda, sino con claridad sobre el problema, el contexto y el impacto que puede generar. La formación continua complementa su perfil, pero el peso principal está en la experiencia real, el trabajo con instituciones y la capacidad de ejecución.</p>
+        <p>En Chile participó en la implementación de sistemas de información hospitalaria y capacitó a usuarios de los hospitales Carlos Van Buren, Claudio Vicuña y Gustavo Fricke. Su formación internacional incluye una estancia en el Hospital Italiano de Buenos Aires y una estancia de investigación en la Universitat Politècnica de Catalunya, en Barcelona, para su tesis de ingeniería.</p>
+        <p>En 2026 obtuvo dos distinciones máximas en la Universidad de Chile, en los cursos de Desarrollo de Software Seguro y de Transformers, uso de agentes, LangChain y RAG. También aprobó con distinción el curso de Transformers y Nested Learning.</p>
       </div>
       <div class="readout reveal">
         <h3>Formación</h3>
         <ul>
           <li><strong>Tecnólogo en Informática Biomédica</strong><span>DUOC UC</span></li>
-          <li><strong>Lic. en Ingeniería Informática y Computación</strong><span>UNAB + UPC</span></li>
+          <li><strong>Ingeniero en Computación e Informática y Licenciado en Ingeniería</strong><span>UNAB · Cum Laude</span></li>
           <li><strong>Profesional SIDRA</strong><span>MINSAL · SSVSA</span></li>
           <li><strong>Teaching with Purpose</strong><span>Harvard Business Publishing · 2025</span></li>
-          <li><strong>Magíster en Inteligencia Artificial</strong><span>UNIR · en curso</span></li>
+          <li><strong>Máster Universitario en Inteligencia Artificial</strong><span>UNIR · etapa final de tesis</span></li>
           <li><strong>IA aplicada a la salud</strong><span>Stanford Medicine · formación complementaria</span></li>
         </ul>
       </div>
@@ -1043,7 +1053,7 @@ footer{
     </span>
     <div class="text-col reveal">
       <h2>Construir, automatizar y escalar con claridad</h2>
-      <p>Desde VITAIROS SpA lidera el desarrollo de soluciones digitales orientadas a empresas e instituciones que buscan construir, automatizar y escalar con claridad. El trabajo de la empresa se enfoca en transformar procesos, datos e ideas en productos digitales funcionales, integrables y preparados para crecer, con una combinación de diagnóstico, desarrollo, automatización y acompañamiento de implementación.</p>
+      <p>Desde Viña del Mar, Bastián dirige equipos que desarrollan software, integran sistemas y automatizan procesos para empresas e instituciones. En 2026, VITAIROS fue seleccionada para la Beca Branding STAR de Duoc UC y Bastián recibió un reconocimiento por su participación destacada en las mentorías de Innfluye Emprende, de la Corporación Simón de Cirene.</p>
     </div>
     <div class="work-grid">
       <div class="work-tile reveal"><span class="code">SW</span><h3>Software a medida</h3></div>
@@ -1053,6 +1063,12 @@ footer{
       <div class="work-tile reveal"><span class="code">OPS</span><h3>Dashboards y sistemas internos</h3></div>
       <div class="work-tile reveal"><span class="code">SCALE</span><h3>Productos digitales escalables</h3></div>
       <div class="work-tile reveal"><span class="code">SALUD</span><h3>Soluciones para salud digital</h3></div>
+    </div>
+    <div class="bl-products" role="group" aria-label="Proyectos de VITAIROS">
+      <a class="bl-resource" href="https://www.vitairos.com/vitairos-m/" target="_blank" rel="noopener noreferrer">VITAIROS-M</a>
+      <a class="bl-resource" href="https://www.vitairos.com/vitairos-industrial-ai/" target="_blank" rel="noopener noreferrer">VITAIROS Industrial AI</a>
+      <a class="bl-resource" href="https://www.vitairos.com/agro-intelligence/" target="_blank" rel="noopener noreferrer">Agro Intelligence</a>
+      <a class="bl-resource" href="https://www.vitairos.com/#soluciones" target="_blank" rel="noopener noreferrer">Ver portafolio</a>
     </div>
   </div>
 </section>
@@ -1067,7 +1083,8 @@ footer{
       <h2>Una mirada técnica más allá de VITAIROS</h2>
       <p>Como parte de su rol en VITAIROS SpA, Bastián participa en la Mesa Técnica del Centro Nacional Talasa, instancia vinculada al desarrollo de capacidades nacionales de supercomputación e inteligencia artificial aplicada en Chile.</p>
       <p>Esta participación conecta el trabajo de VITAIROS con conversaciones técnicas sobre infraestructura digital, adopción responsable de IA, interoperabilidad, integración de datos y casos de uso reales para empresas, academia e instituciones públicas.</p>
-      <span class="talasa-tag">MESA TÉCNICA — CENTRO NACIONAL TALASA</span>
+      <a class="talasa-tag bl-talasa" href="https://www.duoc.cl/?noticia_post_type=titulado-de-duoc-uc-se-integra-a-mesa-tecnica-del-centro-nacional-talasa-para-impulsar-el-desarrollo-de-la-inteligencia-artificial-en-chile" target="_blank" rel="noopener noreferrer">MESA TÉCNICA — CENTRO NACIONAL TALASA</a>
+      <a class="bl-resource" href="#noticias">Ver hitos de innovación</a>
     </div>
   </div>
 </section>
@@ -1079,37 +1096,167 @@ footer{
   <div class="container">
     <span class="channel">
       <svg viewBox="0 0 48 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="0,6 10,6 10,2 18,14 26,2 34,14 38,6 48,6"/></svg>
-      <span>Hitos recientes</span>
+      <span>Prensa y publicaciones</span>
     </span>
     <div class="text-col reveal">
-      <h2>Prensa, ecosistema e innovación aplicada</h2>
-      <p>Una selección de coberturas y publicaciones institucionales que documentan su participación en innovación aplicada, formación tecnológica y articulación entre empresa, academia y territorio.</p>
+      <h2 id="articulos">Noticias y artículos</h2>
     </div>
-    <div class="news-grid">
-      <a href="https://www.portalminero.com/cnp-y-centro-de-innovacion-uc-capacitaron-a-startups-de-la-mineria-en-estrategias-de-gestion-documental-carpetas-de-arranque-y-acreditacion-minera/" class="news-card reveal" target="_blank" rel="noopener">
-        <img src="assets/images/bastian-en-encuentro-del-cnp-vinculado-a-innovacion-aplicada.jpg" alt="Bastián en encuentro del CNP vinculado a innovación aplicada" class="news-photo news-photo--mining" width="1482" height="854" decoding="async" loading="lazy" />
-        <span class="news-tag">MINERÍA · PRINCIPAL</span>
-        <h3>Portal Minero destaca la participación de VITAIROS en el encuentro del CNP y Centro de Innovación UC</h3>
-        <p>Cobertura sectorial del taller sobre gestión documental, carpetas de arranque y acreditación minera, donde se releva la mirada de VITAIROS sobre las barreras reales de entrada para startups tecnológicas en minería.</p>
-        <span class="news-link">Leer nota →</span>
-        <span class="news-support">También cubierto por: El Industrial · Reporte Minero · Portal Innova</span>
+    <div class="news-switch" role="group" aria-label="Elegir publicaciones">
+      <button id="viewNews" type="button" aria-controls="newsPanel" aria-pressed="true">Noticias <span>12</span></button>
+      <button id="viewArticles" type="button" aria-controls="articlesPanel" aria-pressed="false">Artículos y opinión <span>6</span></button>
+    </div>
+    <div id="newsPanel" role="region" aria-labelledby="viewNews">
+      <div class="news-grid" id="featuredNews">
+      <a href="https://es.linkedin.com/posts/vitairos_vitairos-vitairosm-saludmentaldigital-activity-7538219353771663361-HLAg" class="news-card reveal" target="_blank" rel="noopener noreferrer">
+        <img src="assets/images/one-health-vitairos-m.webp" alt="Gráfica oficial de la incorporación de VITAIROS-M a One Health" class="news-photo news-photo--oh" width="1260" height="1258" decoding="async" loading="lazy" />
+        <span class="news-tag">Salud digital · Dic 2026</span>
+        <h3>VITAIROS-M, seleccionado para One Health 2026–2027</h3>
+        <p>¿Cómo dar continuidad al apoyo psicológico entre consultas? El equipo de Bastián aborda este desafío en el programa de Austral Solutions y CENS con apoyo de Corfo Metropolitano.</p>
+        <span class="news-link">Ver anuncio de VITAIROS&nbsp;→</span>
       </a>
-
-      <a href="https://margamargaonline.cl/innovacion-con-sello-duoc-uc-vitairos-spa-se-incorpora-a-la-mesa-tecnica-del-centro-nacional-talasa/" class="news-card reveal" target="_blank" rel="noopener">
+      <article class="news-card reveal" id="dia-del-tomate">
+        <img src="assets/images/dia-del-tomate.webp" alt="Stand de VITAIROS y presentación de Agro Intelligence en el Día del Tomate, en Quillota. Fotogramas de la jornada." class="news-photo news-photo--tomate" width="1500" height="889" loading="lazy" decoding="async" />
+        <span class="news-tag">Quillota · 2 dic 2026</span>
+        <h3>VITAIROS lleva Agro Intelligence al Día del Tomate</h3>
+        <p>¿Cómo detectar a tiempo una pérdida de agua en el campo? Bastián y Melany Cruzat presentaron Agro Intelligence en el Centro Tecnológico Agrícola de Duoc UC y exploraron cómo usar datos de riego para orientar las decisiones en terreno.</p>
+        <div class="news-links">
+          <a class="news-link" href="https://www.vitairos.com/agro-intelligence/" target="_blank" rel="noopener noreferrer">Agro Intelligence&nbsp;→</a>
+          <a class="news-link" href="https://www.duoc.cl/?noticia_post_type=dia-del-tomate-fortalece-el-vinculo-entre-la-formacion-tecnico-profesional-y-la-industria-agricola" target="_blank" rel="noopener noreferrer">Nota Duoc UC&nbsp;→</a>
+        </div>
+      </article>
+      <a href="https://margamargaonline.cl/innovacion-con-sello-duoc-uc-vitairos-spa-se-incorpora-a-la-mesa-tecnica-del-centro-nacional-talasa/" class="news-card reveal" target="_blank" rel="noopener noreferrer">
         <img src="assets/images/bastian-en-instancia-tecnica-vinculada-a-talasa.jpg" alt="Bastián en instancia técnica vinculada a Talasa" class="news-photo news-photo--talasa" width="800" height="600" decoding="async" loading="lazy" />
-        <span class="news-tag">PRENSA REGIONAL</span>
-        <h3>Marga Marga Online destaca la incorporación de VITAIROS a la Mesa Técnica del Centro Nacional Talasa</h3>
-        <p>Nota que refuerza el vínculo entre innovación, territorio, Duoc UC y la participación de VITAIROS en una instancia estratégica sobre supercómputo e inteligencia artificial aplicada.</p>
-        <span class="news-link">Leer nota →</span>
+        <span class="news-tag">Prensa · Supercómputo</span>
+        <h3>VITAIROS se integra a la Mesa Técnica del Centro Nacional Talasa</h3>
+        <p>Marga Marga Online destaca la incorporación de la empresa fundada por Bastián a la mesa de trabajo sobre supercómputo e inteligencia artificial aplicada y su vínculo con Duoc UC.</p>
+        <span class="news-link">Leer en Marga Marga Online&nbsp;→</span>
       </a>
-
-      <a href="https://www.linkedin.com/posts/duoc-uc-sede-valpara%C3%ADso_innovaciaejn-inteligenciaartificial-supercaejmputo-activity-7480249909737148416-iuXi?utm_source=share&utm_medium=member_desktop&rcm=ACoAACylKVUBBsvTO-Yugpwl7fGfSIEYsVr92sQ" class="news-card reveal" target="_blank" rel="noopener">
+      </div>
+      <div class="archive-action">
+        <button class="btn btn-outline" id="newsMore" type="button" aria-controls="newsArchive" aria-expanded="false">Ver más noticias (9)</button>
+      </div>
+      <div id="newsArchive" hidden>
+        <div class="news-grid">
+      <a href="https://centrodeinnovacion.uc.cl/noticias/upscale-mining-2026-doce-startups-proponen-soluciones-de-alto-impacto-para-la-industria-minera/" class="news-card reveal" target="_blank" rel="noopener noreferrer">
+        <img src="assets/images/upscale-mining-sonami.webp" alt="Portada de la presentación de Bastián en el Demo Day de UPscale Mining en SONAMI" class="news-photo news-photo--sonami" width="1500" height="844" decoding="async" loading="lazy" />
+        <span class="news-tag">Minería · Oct 2026</span>
+        <h3>VITAIROS, una de las 12 startups que presentaron en SONAMI</h3>
+        <p>En el Demo Day de UPscale Mining, Bastián presentó VITAIROS Industrial AI. El prototipo transforma la foto de un reporte de turno en datos que el equipo puede consultar y verificar contra el documento original.</p>
+        <span class="news-link">Ver publicación del Centro de Innovación UC&nbsp;→</span>
+      </a>
+      <a href="https://es.linkedin.com/posts/vitairos_vitairos-etmday2026-inteligenciaartificial-activity-7530677026689712128-uWAx" class="news-card reveal" target="_blank" rel="noopener noreferrer">
+        <img src="assets/images/etmday-2026.webp" alt="VITAIROS en EtMday 2026. Imágenes del encuentro y de una entrevista al equipo." class="news-photo news-photo--etm" width="1380" height="607" loading="lazy" decoding="async" />
+        <span class="news-tag">Emprendimiento · Nov 2026</span>
+        <h3>VITAIROS presenta en EtMday sus proyectos de salud, agro y minería</h3>
+        <p>Durante tres jornadas de Emprende Tu Mente, Bastián y su equipo compartieron en entrevistas y encuentros con empresas cómo aplican la ingeniería de software a desafíos tan distintos como el seguimiento psicológico y el control de operaciones en terreno.</p>
+        <span class="news-link">Ver video de VITAIROS&nbsp;→</span>
+      </a>
+      <a href="https://drive.google.com/file/d/1P6SO9ntRVUyDEGE0uMqweWmXADBqw-cx/preview" class="news-card reveal" target="_blank" rel="noopener noreferrer">
+        <img src="assets/images/bastian-hospital-italiano-2018.webp" alt="Bastián Lisperguer frente al Hospital Italiano de Buenos Aires en 2018" class="news-photo news-photo--hiba" width="720" height="960" decoding="async" loading="lazy" />
+        <span class="news-tag">Buenos Aires · Investigación</span>
+        <h3>Del Hospital Italiano de Buenos Aires a la investigación en salud digital</h3>
+        <p>En 2018 Bastián conoció de cerca la informática en salud en Buenos Aires. En 2026, el libro de resúmenes del congreso del Hospital Italiano incluyó su trabajo sobre el diseño y prototipado de un chatbot de apoyo emocional para VITAIROS.</p>
+        <span class="news-link">Consultar el libro de resúmenes&nbsp;→</span>
+      </a>
+      <a href="https://www.vitairos.com/vitairos-m/" class="news-card reveal" id="santander-explorer" target="_blank" rel="noopener noreferrer">
+        <img src="assets/images/equipo-vitairos.webp" alt="Bastián Lisperguer con integrantes del equipo de VITAIROS." class="news-photo news-photo--team" width="1200" height="1600" loading="lazy" decoding="async" />
+        <span class="news-tag">Santander X Explorer · 2026</span>
+        <h3>Bastián lidera un análisis de 32 soluciones de salud mental digital</h3>
+        <p>De 38 personas encuestadas que buscaron apoyo psicológico, 12 interrumpieron la búsqueda o no concretaron la atención. En Santander X Explorer, el equipo de VITAIROS-M comparó 15 aspectos de cada solución para diseñar una ruta más directa a la primera cita.</p>
+        <span class="news-link">Explorar VITAIROS-M&nbsp;→</span>
+      </a>
+      <a href="https://es.linkedin.com/posts/vitairos_agrotech-inteligenciaartificial-agricultura-activity-7515899797271252992-kmHH" class="news-card reveal" target="_blank" rel="noopener noreferrer">
+        <img src="assets/images/upscale-agrotech.webp" alt="Participantes reunidos en el Centro de Innovación UC durante UPscale Agrotech." class="news-photo news-photo--agro" width="1350" height="847" loading="lazy" decoding="async" />
+        <span class="news-tag">Agrotech · Oct 2026</span>
+        <h3>Agro Intelligence llega al Demo Day de UPscale Agrotech</h3>
+        <p>En el programa de OnLab y el Centro de Innovación UC, VITAIROS presentó cómo integrar registros de campo dispersos entre formularios, planillas y mensajes. Melany Cruzat representó al equipo en el video de cierre.</p>
+        <span class="news-link">Ver presentación del equipo&nbsp;→</span>
+      </a>
+      <a href="https://jumpchile.com/wp-content/uploads/2026/10/Seleccionados-JUMP-Chile-2026_Entrega-1.pdf#page=4" class="news-card reveal" target="_blank" rel="noopener noreferrer">
+        <img src="assets/images/equipo-vitairos-m.webp" alt="Bastián y su equipo presentan VITAIROS-M en un stand de la empresa." class="news-photo news-photo--stand" width="960" height="1280" loading="lazy" decoding="async" />
+        <span class="news-tag">JUMP Chile · 2026</span>
+        <h3>VITAIROS-M avanza en JUMP Chile en una convocatoria de siete países</h3>
+        <p>La convocatoria reunió a más de 1.100 participantes en Latinoamérica. El equipo de Bastián avanzó a la segunda entrega con su propuesta de facilitar el acceso al apoyo psicológico y dar continuidad a la atención.</p>
+        <span class="news-link">Ver selección oficial · Pág. 4&nbsp;→</span>
+      </a>
+      <article class="news-card reveal" id="hub-unab">
+        <img src="assets/images/unab-equipo.webp" alt="El equipo de VITAIROS en el espacio de la Universidad Andrés Bello en EtMday 2026." class="news-photo news-photo--unab" width="576" height="430" loading="lazy" decoding="async" />
+        <span class="news-tag">Financiamiento · UNAB</span>
+        <h3>VITAIROS obtiene financiamiento del Hub de Negocios Sostenibles UNAB</h3>
+        <p>En 2026, VITAIROS avanzó a la segunda fase del Hub y obtuvo $500.000 para desarrollar el emprendimiento. En 2025, Bastián había sido finalista del programa de emprendimiento de Endowment UNAB.</p>
+        <div class="news-links">
+          <a class="news-link" href="https://facultades.unab.cl/economiaynegocios/hub-de-negocios-sostenibles/" target="_blank" rel="noopener noreferrer">Hub de la UNAB&nbsp;→</a>
+          <a class="news-link" href="https://endowment.unab.cl/endowment-emprendimientos/" target="_blank" rel="noopener noreferrer">Endowment&nbsp;→</a>
+        </div>
+      </article>
+      <a href="https://www.portalminero.com/cnp-y-centro-de-innovacion-uc-capacitaron-a-startups-de-la-mineria-en-estrategias-de-gestion-documental-carpetas-de-arranque-y-acreditacion-minera/" class="news-card reveal" target="_blank" rel="noopener noreferrer">
+        <img src="assets/images/bastian-en-encuentro-del-cnp-vinculado-a-innovacion-aplicada.jpg" alt="Bastián en encuentro del CNP vinculado a innovación aplicada" class="news-photo news-photo--mining" width="1482" height="854" decoding="async" loading="lazy" />
+        <span class="news-tag">Prensa · Minería</span>
+        <h3>Portal Minero recoge la mirada de VITAIROS sobre el ingreso a la minería</h3>
+        <p>¿Qué necesita una empresa tecnológica para empezar a trabajar en faena? Bastián abordó las barreras de acreditación y gestión documental en el encuentro del CNP y el Centro de Innovación UC.</p>
+        <span class="news-link">Leer en Portal Minero&nbsp;→</span>
+        <span class="news-support">Más cobertura en El Industrial · Reporte Minero · Portal Innova</span>
+      </a>
+      <a href="https://www.duoc.cl/?noticia_post_type=titulado-de-duoc-uc-se-integra-a-mesa-tecnica-del-centro-nacional-talasa-para-impulsar-el-desarrollo-de-la-inteligencia-artificial-en-chile" class="news-card reveal" target="_blank" rel="noopener noreferrer">
         <img src="assets/images/bastian-junto-a-estudiantes-en-actividad-duoc-uc-valparaiso.jpg" alt="Bastián junto a estudiantes en actividad Duoc UC Valparaíso" class="news-photo news-photo--students" width="1600" height="739" decoding="async" loading="lazy" />
-        <span class="news-tag">DUOC UC</span>
-        <h3>Duoc UC Sede Valparaíso visibiliza el hito de VITAIROS y su vínculo con formación aplicada</h3>
-        <p>Publicación institucional que conecta docencia, innovación, emprendimiento y práctica real, mostrando cómo VITAIROS abre espacios concretos para estudiantes y proyectos con impacto.</p>
-        <span class="news-link">Ver publicación →</span>
+        <span class="news-tag">Docencia · Duoc UC</span>
+        <h3>VITAIROS y Duoc UC formalizan un convenio de prácticas</h3>
+        <p>Desde junio de 2026, el convenio abre oportunidades para que estudiantes de distintas carreras realicen su práctica profesional en VITAIROS y trabajen en proyectos de software, automatización e inteligencia artificial aplicada.</p>
+        <span class="news-link">Ver publicación de Duoc UC&nbsp;→</span>
       </a>
+        </div>
+        <div class="archive-action"><button class="btn btn-outline" id="newsLess" type="button">Mostrar solo destacadas</button></div>
+      </div>
+    </div>
+    <div id="articlesPanel" role="region" aria-labelledby="viewArticles" hidden>
+      <div class="article-credit">
+        <span>Por Bastián Lisperguer en LinkedIn</span>
+        <a href="#contacto">Consultar por una entrevista o conferencia&nbsp;→</a>
+      </div>
+      <div class="news-grid">
+      <a href="https://es.linkedin.com/pulse/cuando-el-software-funciona-significa-que-est%C3%A9-listo-basti%C3%A1n-felipe--wk1yf" class="news-card reveal" target="_blank" rel="noopener noreferrer">
+        <img src="assets/images/software-ia.webp" alt="Portada del artículo de Bastián sobre desarrollo de software con IA." class="news-photo news-photo--art" width="1000" height="562" loading="lazy" decoding="async" />
+        <span class="news-tag">Ingeniería de software · 2026</span>
+        <h3>Que el software funcione en una demo no significa que esté listo</h3>
+        <p>¿Qué pasa si dos personas reservan la misma hora o un usuario accede a datos ajenos? Explico qué debe comprobar un equipo antes de poner en producción software construido con ayuda de IA.</p>
+        <span class="news-link">Leer artículo en LinkedIn&nbsp;→</span>
+      </a>
+      <a href="https://es.linkedin.com/pulse/hospitales-%C3%A1giles-ia-en-la-trastienda-para-gestionar-bastian-felipe-nte7f" class="news-card reveal" target="_blank" rel="noopener noreferrer">
+        <img src="assets/images/hospitales-agiles.webp" alt="Portada de Hospitales ágiles. Un profesional revisa la previsión de ingresos en urgencias." class="news-photo news-photo--art" width="1000" height="563" loading="lazy" decoding="async" />
+        <span class="news-tag">Gestión hospitalaria · Jul 2025</span>
+        <h3>Cómo usar IA para gestionar camas y listas de espera</h3>
+        <p>Una hora cancelada puede ser la oportunidad de atender a quien lleva meses esperando. Analizo cómo anticipar la demanda, reorganizar agendas y aprovechar mejor la capacidad hospitalaria.</p>
+        <span class="news-link">Leer artículo en LinkedIn&nbsp;→</span>
+      </a>
+      <a href="https://es.linkedin.com/posts/bastianlisperguer_inteligenciaartificial-saluddigital-iaresponsable-activity-7495841746686320640-kUXS" class="news-card reveal" target="_blank" rel="noopener noreferrer">
+        <img src="assets/images/ia-y-medicos.webp" alt="Gráfica de la columna de opinión sobre la colaboración entre profesionales de salud e inteligencia artificial." class="news-photo news-photo--opinion" width="1000" height="1250" loading="lazy" decoding="async" />
+        <span class="news-tag">Opinión · 2026</span>
+        <h3>¿IA o médico? Estamos haciendo la pregunta equivocada</h3>
+        <p>Comparar aciertos deja fuera una parte decisiva de la atención. ¿Quién interpreta la historia del paciente, explica la incertidumbre y se hace responsable de la decisión clínica?</p>
+        <span class="news-link">Leer publicación en LinkedIn&nbsp;→</span>
+      </a>
+      <a href="https://es.linkedin.com/pulse/del-gen-al-wearable-medicina-personalizada-y-cuidado-bastian-felipe-eocde" class="news-card reveal" target="_blank" rel="noopener noreferrer">
+        <img src="assets/images/salud-remota.webp" alt="Portada de Del gen al wearable, sobre dispositivos de seguimiento remoto." class="news-photo news-photo--art" width="1000" height="563" loading="lazy" decoding="async" />
+        <span class="news-tag">Medicina personalizada · Jul 2025</span>
+        <h3>Del gen al wearable en la medicina personalizada</h3>
+        <p>Una señal captada en casa y un perfil genético cuentan historias distintas. Exploro cómo esos datos pueden orientar un tratamiento y su seguimiento fuera de la consulta.</p>
+        <span class="news-link">Leer artículo en LinkedIn&nbsp;→</span>
+      </a>
+      <a href="https://es.linkedin.com/pulse/la-ia-que-ve-lo-invisible-el-nuevo-diagn%C3%B3stico-m%C3%A9dico-bastian-felipe-h3dge" class="news-card reveal" target="_blank" rel="noopener noreferrer">
+        <img src="assets/images/diagnostico-ia.webp" alt="Portada de La IA que ve lo invisible, sobre imágenes médicas y diagnóstico." class="news-photo news-photo--art" width="1000" height="563" loading="lazy" decoding="async" />
+        <span class="news-tag">Imágenes médicas · Jul 2025</span>
+        <h3>La IA que ve lo invisible</h3>
+        <p>¿Qué cambia cuando un sistema señala una imagen sospechosa antes de que el especialista la revise? Recorro casos de Chile y España donde el tiempo de respuesta importa.</p>
+        <span class="news-link">Leer artículo en LinkedIn&nbsp;→</span>
+      </a>
+      <a href="https://es.linkedin.com/pulse/hospitales-en-reorganizaci%C3%B3n-avance-sanitario-o-lisperguer-aguayo-6nx0e" class="news-card reveal" target="_blank" rel="noopener noreferrer">
+        <img src="assets/images/reorganizacion-hospitalaria.webp" alt="Portada de Hospitales en reorganización, sobre la red hospitalaria chilena." class="news-photo news-photo--art" width="1000" height="563" loading="lazy" decoding="async" />
+        <span class="news-tag">Salud pública · May 2025</span>
+        <h3>¿Qué está en juego al reorganizar los hospitales?</h3>
+        <p>¿Qué ocurre con la atención de las mujeres cuando cambia la organización de un hospital? Examino el papel de las matronas en la red de salud chilena.</p>
+        <span class="news-link">Leer artículo en LinkedIn&nbsp;→</span>
+      </a>
+      </div>
     </div>
   </div>
 </section>
@@ -1122,8 +1269,8 @@ footer{
     </span>
     <div class="text-col reveal">
       <h2>Formar criterio, no solo uso de herramientas</h2>
-      <p>Además de su trabajo en VITAIROS, Bastián se desempeña como docente en DUOC UC, integrando tecnología, salud digital e inteligencia artificial aplicada en procesos formativos para Ingeniería Informática, Informática Biomédica y áreas afines.</p>
-      <p>Su interés en educación nace de una convicción: formar profesionales capaces de usar tecnología no solo desde la herramienta, sino desde el criterio. Diseña experiencias de aprendizaje con metodologías activas y uso responsable de IA; en 2025 además obtuvo el certificado Teaching with Purpose de Harvard Business Publishing.</p>
+      <p>En Duoc UC Valparaíso, Bastián enseña programación, bases de datos e ingeniería de software. Como docente seleccionado para el Entrepreneurial Teaching Lab de ValpoEmprende, diseñó una experiencia para que sus estudiantes trabajaran con desafíos de empresas tecnológicas de la región.</p>
+      <p>En 2026 recibió el reconocimiento «Colaboración y Compromiso» en Valora Duoc UC por su vinculación con empresas y el apoyo a prácticas profesionales. Su formación docente incluye Teaching with Purpose de Harvard Business Publishing.</p>
       <div class="tag-row" style="margin-top:22px;">
         <span class="tag">BASES DE DATOS</span>
         <span class="tag">DESARROLLO FULL-STACK</span>
@@ -1212,6 +1359,7 @@ footer{
         <p>Junto con su trayectoria profesional, Bastián ha colaborado en iniciativas orientadas a disminuir la brecha digital en comunidades con acceso limitado a herramientas tecnológicas.</p>
         <p>Este trabajo ha incluido apoyo a colegios, capillas y organizaciones locales mediante digitalización de procesos, orientación práctica y acompañamiento a personas que necesitan desenvolverse en un entorno cada vez más digital.</p>
         <p>La mirada social se basa en un principio concreto: la transformación digital solo tiene sentido cuando también mejora el acceso, la autonomía y las oportunidades de quienes han quedado fuera de los procesos tecnológicos.</p>
+        <p class="bl-conecta">Con <a class="bl-resource" href="https://www.vitairos.com/conecta/" target="_blank" rel="noopener noreferrer">VITAIROS Conecta</a>, su iniciativa educativa sin fines de lucro, impulsa el aprendizaje de habilidades digitales y el uso responsable de la inteligencia artificial.</p>
       </div>
       <div class="impact-grid reveal">
         <article class="impact-card"><span>01</span><h3>Comunidades educativas</h3><p>Apoyo a colegios y equipos que necesitan organizar información y adoptar herramientas digitales de manera práctica.</p></article>
@@ -1273,6 +1421,7 @@ footer{
     <div class="text-col">
       <h2>¿Conversamos?</h2>
       <p>¿Buscas transformar una idea, proceso u oportunidad en una solución digital real? Desde VITAIROS ayudamos a empresas e instituciones a diseñar, automatizar e implementar tecnología con claridad.</p>
+      <p class="bl-direct">Para consultorías, proyectos, entrevistas o conferencias, escribe directamente a Bastián en <a class="bl-resource" href="mailto:ba.lisperguer@vitairos.com">ba.lisperguer@vitairos.com</a>.</p>
       <p class="cta-local">Si estás en Valparaíso, en la Región de Valparaíso o en cualquier punto de Chile, esta página también busca abrir conversaciones cercanas, concretas y aterrizadas a la realidad local.</p>
     </div>
     <div class="cta-btns">
@@ -1310,22 +1459,12 @@ footer{
     }, 3100);
   }
   var nav = document.getElementById('siteNav');
-  var toggle = document.getElementById('navToggle');
-  var links = document.getElementById('navLinks');
   var hero = document.getElementById('top');
   var portrait = document.getElementById('portraitWrap');
 
   window.addEventListener('scroll', function(){
     if(window.scrollY > 40){ nav.classList.add('scrolled'); }
     else { nav.classList.remove('scrolled'); }
-  });
-
-  toggle.addEventListener('click', function(){
-    var isOpen = links.classList.toggle('open');
-    toggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
-  });
-  Array.prototype.forEach.call(links.querySelectorAll('a'), function(a){
-    a.addEventListener('click', function(){ links.classList.remove('open'); });
   });
 
   if('IntersectionObserver' in window){
@@ -1364,7 +1503,7 @@ footer{
     Array.prototype.forEach.call(signals, function(el){ el.style.strokeDashoffset = 0; });
   }
 
-  if(hero && portrait && window.matchMedia('(hover:hover) and (pointer:fine)').matches){
+  if(hero && portrait && window.matchMedia('(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)').matches){
     hero.addEventListener('mousemove', function(e){
       var r = hero.getBoundingClientRect();
       var px = (e.clientX - r.left) / r.width;
@@ -1383,5 +1522,18 @@ footer{
   }
 })();
 </script>
+<a id="backTop" href="#top" aria-label="Volver al inicio" title="Volver al inicio" hidden>
+   <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 14 6-6 6 6"/></svg>
+</a>
+<dialog id="blViewer" aria-label="Visualizador de imágenes">
+  <div class="viewer-toolbar"><span id="blCount"></span><button aria-label="Cerrar imagen" class="viewer-close" type="button" autofocus>Cerrar <span aria-hidden="true">×</span></button></div>
+  <div id="blFrame"><img alt="" id="blPhoto" decoding="async"></div>
+  <div class="viewer-controls">
+    <button type="button" id="blPrev" aria-label="Imagen anterior"><svg width="21" height="21" viewBox="0 0 20 20" aria-hidden="true"><path d="m13 4-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button>
+    <p aria-live="polite" id="blCaption"></p>
+    <button type="button" id="blNext" aria-label="Imagen siguiente"><svg width="21" height="21" viewBox="0 0 20 20" aria-hidden="true"><path d="m7 4 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button>
+  </div>
+</dialog>
+<script src="assets/perfil.js?v=20261227"></script>
 </body>
 </html>

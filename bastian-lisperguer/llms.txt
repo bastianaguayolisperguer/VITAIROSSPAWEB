@@ -4,6 +4,11 @@ Canonical profile: https://www.vitairos.com/bastian-lisperguer/
 
 Bastián Lisperguer is the founder and CEO of VITAIROS SpA, a teacher and a professional working in digital health, biomedical informatics, applied artificial intelligence and digital transformation in Chile.
 
+## Academic background
+- Universidad Andrés Bello (2024) — Ingeniero en Computación e Informática and Licenciado en Ingeniería, both Cum Laude.
+- Duoc UC — Tecnólogo en Informática Biomédica.
+- UNIR — Master's studies in Artificial Intelligence, final thesis stage.
+
 ## Main areas
 
 - Digital health and biomedical informatics
@@ -14,6 +19,11 @@ Bastián Lisperguer is the founder and CEO of VITAIROS SpA, a teacher and a prof
 - Digital inclusion and community technology support
 
 ## Verified profiles and references
+- News: https://www.vitairos.com/bastian-lisperguer/#noticias
+- Articles and opinion: https://www.vitairos.com/bastian-lisperguer/#articulos
+- Duoc UC, Talasa and student internships: https://www.duoc.cl/?noticia_post_type=titulado-de-duoc-uc-se-integra-a-mesa-tecnica-del-centro-nacional-talasa-para-impulsar-el-desarrollo-de-la-inteligencia-artificial-en-chile
+- UPscale Mining, Centro de Innovación UC: https://centrodeinnovacion.uc.cl/noticias/upscale-mining-2026-doce-startups-proponen-soluciones-de-alto-impacto-para-la-industria-minera/
+- JUMP Chile, second submission cohort: https://jumpchile.com/wp-content/uploads/2026/10/Seleccionados-JUMP-Chile-2026_Entrega-1.pdf#page=4
 
 - LinkedIn: https://cl.linkedin.com/in/bastianlisperguer
 - VITAIROS: https://www.vitairos.com
