@@ -127,3 +127,14 @@ html.bl-locked .nav{backdrop-filter:none;-webkit-backdrop-filter:none}
 #noticias .news-card>.news-link{min-height:32px;display:inline-flex;align-items:center}
 #noticias .news-tile article:hover{border-left-color:var(--teal-bright)}
 @media(pointer:coarse){#noticias .news-links a{min-height:44px}}
+
+/* Primera noticia del archivo. Conserva las tres columnas de las filas siguientes. */
+#ia-salud-mental-duoc img{height:auto;aspect-ratio:16/10;object-position:50% 35%}
+@media(min-width:901px){
+  #newsArchive .news-tile:has(>#ia-salud-mental-duoc),#newsArchive .news-grid>#ia-salud-mental-duoc{grid-column:1/-1}
+  #ia-salud-mental-duoc{display:grid;grid-template-columns:42% minmax(0,1fr);column-gap:24px;padding:0 24px 0 0;align-content:center}
+  #ia-salud-mental-duoc img{grid-row:1/5;width:100%;height:100%;min-height:0;margin:0;border:0}
+  #ia-salud-mental-duoc .news-tag{justify-self:start;margin-top:22px}
+  #ia-salud-mental-duoc .news-links{margin-bottom:18px}
+  #ia-salud-mental-duoc+.news-enlarge{right:auto;left:10px}
+}
