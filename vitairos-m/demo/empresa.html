@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Simula el bienestar emocional de grupos de trabajo.">
+  <title>Espacio institucional · VITAIROS-M</title>
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; img-src 'self' data:; style-src 'self' 'unsafe-inline'">
+  <link rel="icon" href="../assets/vitairos-m-isotype-transparent.png">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./empresa.js"></script>
+  <script defer src="./reiniciar.js"></script>
+</head>
+<body>
+  <a class="skip" href="#principal">Saltar al contenido</a>
+  <header class="experience-nav">
+    <a class="brand" href="../" aria-label="VITAIROS-M, inicio"><img class="official-logo" src="../assets/vitairos-m-logo.png" width="574" height="166" alt="VITAIROS-M · Salud mental digital"></a>
+    <nav aria-label="Espacio institucional">
+      <a href="../#pruebas">Volver a las demos</a>
+      <a href="#piloto">Configurar grupos</a>
+    </nav>
+  </header>
+  <main class="dashboard company" id="principal">
+        <div class="demo-tools">
+          <span>Demo · Usa solo datos ficticios. Los resultados se generan en este navegador.</span>
+          <button type="button" id="reset-demo" class="button secondary">Reiniciar demos</button>
+        </div>
+    <section class="welcome company-hero" aria-labelledby="company-title">
+      <div class="company-intro">
+        <p class="date">Instituciones · Simulación</p>
+        <h1 id="company-title">Clima emocional</h1>
+        <p>Explora ocho semanas de bienestar de equipos ficticios. Los resultados se generan en este navegador con datos de ejemplo.</p>
+      </div>
+      <dl class="company-stats" aria-label="Resumen de la simulación">
+        <div><dt>Departamentos</dt><dd id="company-group-count">—</dd></div>
+        <div><dt>Personas simuladas</dt><dd id="company-population">—</dd></div>
+      </dl>
+    </section>
+
+    <div class="company-layout">
+      <form class="card pane" id="piloto">
+        <h2>Configurar grupos</h2>
+        <div id="groups"></div>
+        <button class="button secondary" type="button" id="add">+ Añadir grupo</button>
+        <label>Tipo de prueba
+          <select id="mix">
+            <option value="15">Opiniones cercanas</option>
+            <option value="45" selected>Opiniones variadas</option>
+            <option value="85">Opiniones polarizadas</option>
+          </select>
+        </label>
+        <button class="button primary" type="submit">Generar simulación</button>
+        <p role="status" id="notice"></p>
+      </form>
+
+      <section class="card pane company-results" aria-labelledby="company-results">
+        <header class="company-results-header">
+          <h2 id="company-results">Resultados</h2>
+          <div class="company-filters">
+            <label>Grupo<select id="filter"></select></label>
+            <label>Emoción<select id="emotion"></select></label>
+          </div>
+        </header>
+        <div class="company-charts">
+          <section class="company-chart">
+            <h3>Evolución semanal</h3>
+            <p id="metric"></p>
+            <div id="bars"></div>
+          </section>
+          <section class="company-chart">
+            <h3>Distribución emocional</h3>
+            <p>Última semana</p>
+            <div class="distribution">
+              <div id="pie" aria-hidden="true"></div>
+              <strong id="average"></strong>
+              <ul id="legend"></ul>
+            </div>
+          </section>
+        </div>
+        <details class="company-comments">
+          <summary>Comentarios anónimos simulados</summary>
+          <p>Ejemplos de la última semana para la selección actual.</p>
+          <ul id="comments"></ul>
+        </details>
+      </section>
+    </div>
+
+    <section class="card pane company-support">
+      <h2>Apoyo a los equipos</h2>
+      <p id="support"></p>
+      <p>Consulta de forma voluntaria qué cargas o condiciones conviene ajustar y ofrece un canal confidencial de apoyo psicológico. La urgencia individual requiere evaluación profesional.</p>
+    </section>
+  </main>
+</body>
+</html>
